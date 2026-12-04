@@ -1,0 +1,122 @@
+{
+  "split": "VAULT_FINAL_ONLY",
+  "families_evaluated": [
+    1,
+    2
+  ],
+  "overall_decision_rule": "Overall PASS iff all evaluated families pass; non-passing families are labelled 'contradicted' if primary point estimate <= 0 or 95% CI excludes DEV effect, else 'not replicated (inconclusive)'.",
+  "family_1_gate1": {
+    "family": "Family 1 \u2014 Gate 1 (svCapture Within-Batch Technical Replication)",
+    "multiplicity": "Holm-Bonferroni across m = 2 (FWER alpha = 0.05)",
+    "decision_rule": "PASS iff BOTH G1-P1 and G1-P2 pass Holm p < 0.05 plus point constraints (AUROC >= 0.80, POLQ_KO TINS med <= 0.01)",
+    "n_active": 15,
+    "n_blocked": 4,
+    "endpoints": {
+      "G1-P1": {
+        "auroc_a": 0.9167,
+        "auroc_b": 0.4667,
+        "delta": 0.45,
+        "ci95": [
+          0.05,
+          0.8333
+        ],
+        "margin": 0.0,
+        "p_one_sided": 0.013993,
+        "n_pos": 15,
+        "n_neg": 4,
+        "holm_p": 0.027986,
+        "point_auroc_ge_080": true,
+        "pass": true
+      },
+      "G1-P2": {
+        "active_tins_med": 0.0682,
+        "blocked_tins_med": 0.0198,
+        "polq_ko_n": 2,
+        "polq_ko_tins_med": 0.0016,
+        "p_one_sided_mwu": 0.018318,
+        "holm_p": 0.027986,
+        "polq_ko_med_le_001": true,
+        "pass": true
+      }
+    },
+    "family_pass": true,
+    "interpretation_label": "PASS"
+  },
+  "family_2_gate2a": {
+    "family": "Family 2 \u2014 Gate 2A (PCAWG Short-Read MAF Non-Inferiority to ID6 & Superiority vs Exact-MH)",
+    "multiplicity": "Holm-Bonferroni across m = 2 (FWER alpha = 0.05)",
+    "decision_rule": "PASS iff BOTH G2A-P1 (non-inferiority vs id6_count within 0.01) and G2A-P2 (superiority vs exact-MH fraction) pass Holm p < 0.05",
+    "pivot_note": "Value beyond ID6 within histology is NOT established on DEV short-read MAFs (Steer 16); Family 2 tests non-inferiority to ID6 + superiority over 1-line exact-MH.",
+    "endpoints": {
+      "G2A-P1": {
+        "auroc_a": 0.9843,
+        "auroc_b": 0.9825,
+        "delta": 0.0018,
+        "ci95": [
+          -0.0036,
+          0.0073
+        ],
+        "margin": -0.01,
+        "p_one_sided": 0.00049975,
+        "n_pos": 8,
+        "n_neg": 343,
+        "holm_p": 0.0009995,
+        "pass": true
+      },
+      "G2A-P2": {
+        "auroc_a": 0.9741,
+        "auroc_b": 0.9085,
+        "delta": 0.0656,
+        "ci95": [
+          0.0279,
+          0.1101
+        ],
+        "margin": 0.0,
+        "p_one_sided": 0.00049975,
+        "n_pos": 8,
+        "n_neg": 343,
+        "holm_p": 0.0009995,
+        "pass": true
+      }
+    },
+    "secondary_diagnostics_unpenalized": {
+      "pi_bio_TMEJ_noninferiority_vs_id6_frac_margin_001": {
+        "auroc_a": 0.9741,
+        "auroc_b": 0.9785,
+        "delta": -0.0044,
+        "ci95": [
+          -0.0157,
+          0.0051
+        ],
+        "margin": -0.01,
+        "p_one_sided": 0.12144,
+        "n_pos": 8,
+        "n_neg": 343
+      },
+      "lrt_over_log1p_n_jxn_all": {
+        "beta_added": 5.9674,
+        "lrt_chi2_df1": 4.271,
+        "lrt_p": 0.03877,
+        "n": 351,
+        "n_pos": 8
+      },
+      "lrt_over_log1p_n_jxn_plus_log1p_id6_count": {
+        "beta_added": 0.752,
+        "lrt_chi2_df1": 0.015,
+        "lrt_p": 0.9014,
+        "n": 351,
+        "n_pos": 8
+      },
+      "lrt_over_histology_plus_log1p_id6_count": {
+        "beta_added": -5.3618,
+        "lrt_chi2_df1": 0.504,
+        "lrt_p": 0.4777,
+        "n": 141,
+        "n_pos": 8
+      }
+    },
+    "family_pass": true,
+    "interpretation_label": "PASS"
+  },
+  "overall_pass": true
+}

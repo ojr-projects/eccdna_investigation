@@ -131,6 +131,21 @@
 
 ---
 
+## Entry 008 — 2026-12-04 — v0.5.4 — Single-Shot `VAULT_FINAL` Confirmation (`AUDIT 3`, Families 1 & 2 = `PASS`; `HMF VAULT_FINAL` Still Sealed)
+- **Execution:** After `a8b351c` (`v0.5.3`) met all automatic `AUDIT 3` pre-unseal clearance conditions (`DEV`/`VAL_DEV` byte-identical, `21/21` unit tests passing, `HMF VAULT_FINAL` hard-sealed by `PermissionError`), executed the **3 exact frozen commands** from `docs/PREREG_VAULT_FINAL.md` (`gate1` → `gate2a` → `evaluate_prereg_val_dev.py --split VAULT_FINAL --families 1,2`) with zero code or parameter modifications (`src/juncmech/{mixture,gapped_mh,tins}.py` remain byte-identical to `86f215c`).
+- **Single-Shot `VAULT_FINAL` Confirmatory Verdicts (`results/PREREG_EVAL_VAULT_FINAL.md` & `results/prereg_eval_vault_final.json`):** **`PASS (ALL EVALUATED FAMILIES)`**
+  - **Family 1 — Gate 1 (`svCapture`, `30` held-out samples, `19` evaluated: `15` active vs `4` blocked; within-batch technical replication): `PASS`**
+    - `G1-P1`: **`AUROC = 0.9167`** vs `exact-MH 0.4667` (`Δ = +0.4500`, 95% CI `[0.0500, 0.8333]`, **`Holm p = 0.0280`**) -> **`PASS`**. *(3-split trajectory: `DEV 0.9325`, `VAL_DEV 0.9429`, `VAULT_FINAL 0.9167` vs exact-MH `0.5665 / 0.5857 / 0.4667`.)*
+    - `G1-P2`: `TINS` med active **`0.0682`** vs blocked **`0.0198`**, **`POLQ_KO` med = `0.0016`** (`<= 0.01`), **`Holm p = 0.0280`** -> **`PASS`**.
+  - **Family 2 — Gate 2A (`PCAWG` ICGC, `356` held-out donors): `PASS`**
+    - `G2A-P1`: `tmej_activity` **`0.9843`** vs `id6_count` **`0.9825`** (`Δ = +0.0018`, 95% CI `[-0.0036, 0.0073]`, NI margin `-0.01`, **`Holm p = 0.0010`**) -> **`PASS`**.
+    - `G2A-P2`: `pi_bio_TMEJ` **`0.9741`** vs 1-line `exact_mh2_frac_all` **`0.9085`** (`Δ = +0.0656`, 95% CI `[0.0279, 0.1101]`, **`Holm p = 0.0010`**) -> **`PASS`**.
+    - Secondary unpenalized LRTs confirm the exact `DEV`/`VAL_DEV` boundary: over `log1p(n_jxn_all)` `p = 0.0388`; over `log1p(n_jxn)+log1p(id6)` `p = 0.9014`; over `histology + log1p(id6)` `p = 0.4777`; `pi_bio_TMEJ` NI vs `id6_frac` `Δ = -0.0044, p = 0.1214` (not non-inferior to `id6_frac`).
+- **Vault Status:** `HMF AmpliconRepository` `VAULT_FINAL` (`439` patients) remains **100% physically sealed and untouched** for any future Option B `ecDNA` distant-template `MMBIR` work.
+- **Decision:** Submit **`AUDIT 3`** (`docs/audit/HANDOFF_AUDIT_3.md`) to Claude Fable for final single-shot confirmation + Sense & Equation audit.
+
+---
+
 *(Template for future entries)*
 ```markdown
 ## Entry NNN — YYYY-MM-DD — v0.X — Short Descriptive Title

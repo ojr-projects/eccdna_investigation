@@ -1,20 +1,20 @@
 # Audit State & Mode Ledger (`AUDIT_STATE.md`) — `eccdna_investigation` (`juncmech`)
 
 > **Governance Mode:** Two-Speed `SANDBOX` → Builder-Submitted `CONFIRMATORY` (`AGENTS.md` §3 — Zero Mechanical `500-LOC` `AUDIT_DEBT` Halts).
-> **Last Updated:** 2026-12-04 (`AUDIT 2` **CLEARED**; O.J.R. recorded **Option 1** under Steer 24: keep `HMF VAULT_FINAL` physically sealed via per-cohort seal and execute `AUDIT 3` (`VAULT_FINAL`) on Families 1 & 2 under `docs/PREREG_VAULT_FINAL.md`.)
+> **Last Updated:** 2026-12-04 (Single-shot `VAULT_FINAL` confirmation executed on Families 1 & 2 (`v0.5.4`): **Family 1 = `PASS` (`AUROC 0.9167 vs 0.4667, Holm p = 0.0280`)**, **Family 2 = `PASS` (`NI vs ID6 p = 0.0010; vs exact-MH +0.0656, p = 0.0010`)**; **`HMF VAULT_FINAL` remains physically sealed**; submitted for `AUDIT 3` via `docs/audit/HANDOFF_AUDIT_3.md`.)
 
 ---
 
 ## Current Status
 - **Project:** `eccdna_investigation` (`juncmech`) — Probabilistic Per-Junction DNA Repair-Pathway Deconvolution (Pol$\theta$/TMEJ active-right-now readout + cancer `ecDNA` amplicon SVs + long-read `eccDNA` biogenesis)
-- **Active Governance Mode:** **`Mode B — CONFIRMATORY — AUDIT 2 CLEARED → EXECUTING VAULT_FINAL CONFIRMATION (AUDIT 3, FAMILIES 1 & 2)`**
-- **Frozen Model Commit:** `ce2cb2d` (`mixture.py`, `gapped_mh.py`, `tins.py` byte-identical to `86f215c`; `gate1`/`gate2a` scripts unchanged since `ce2cb2d`)
+- **Active Governance Mode:** **`Mode B — CONFIRMATORY — AWAITING AUDIT (AUDIT 3 — VAULT_FINAL Confirmation + Sense & Equation Audit)`**
+- **Frozen Model Commit:** `ce2cb2d` / prep `a8b351c` (`mixture.py`, `gapped_mh.py`, `tins.py` byte-identical to `86f215c`; `gate1`/`gate2a` scripts unchanged since `ce2cb2d`)
 - **Held-Out Vaults (Per-Cohort Sealing, Steer 24):**
   - `VAL_DEV` = SPENT & VERIFIED (`AUDIT 2` CLEARED)
-  - `Gate 1` (`30` samples) & `PCAWG` (`516` donors) `VAULT_FINAL` = CLEARED FOR SINGLE-SHOT `AUDIT 3` CONFIRMATION (O.J.R. Option 1)
+  - `Gate 1` (`30` samples) & `PCAWG` (`516` donors) `VAULT_FINAL` = SPENT (`AUDIT 3` submitted)
   - **`HMF AmpliconRepository` `VAULT_FINAL` (`439` patients) = PHYSICALLY SEALED & UNTOUCHED** (reserved for future Option B `ecDNA` work)
 - **Compute Target:** Local WSL2 (`<= 12T × 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch).
-- **Open Claude Fable Steers:** `NONE` (Steers `23–26` resolved for automatic `AUDIT 3` pre-unseal clearance)
+- **Open Claude Fable Steers:** `NONE` (`AUDIT 3` submitted)
 
 ---
 
@@ -27,7 +27,7 @@
 | **`Gate 2` (`SANDBOX` `DEV`)** | Open Pan-Cancer PCAWG (`DEV`) + HMF `AmpliconRepository` (`DEV`) | `CALIBRATED & PREREGISTERED (DEV)` | `ce2cb2d` | `results/gate2a/GATE2A_REPORT.md`, `results/gate2b/GATE2B_REPORT.md` |
 | **`AUDIT 1` (`CONFIRMATORY`)** | Frozen `DEV` candidate deep audit by Claude Fable | `CLEARED` | `ce2cb2d` | `docs/audit/HANDOFF_AUDIT_1_PASS3.md`, `results/PREREG_EVAL_DEV.md` |
 | **`AUDIT 2` (`CONFIRMATORY`)** | Frozen `VAL_DEV` replication verification (`Family 1 PASS, Family 2 PASS, Family 3 FAIL / retired`) | `CLEARED` | `fc6ccfc` | `docs/audit/HANDOFF_AUDIT_2.md`, `results/PREREG_EVAL_VAL_DEV.md` |
-| **`AUDIT 3` (`CONFIRMATORY`)** | Single-shot `VAULT_FINAL` confirmation on **Families 1 & 2** (`HMF VAULT_FINAL` kept sealed) + Sense & Equation audit | `IN_PROGRESS` | — | `docs/PREREG_VAULT_FINAL.md` |
+| **`AUDIT 3` (`CONFIRMATORY`)** | Single-shot `VAULT_FINAL` confirmation on **Families 1 & 2 (`PASS` on both)** (`HMF VAULT_FINAL` kept sealed) + Sense & Equation audit | `AWAITING AUDIT` | `v0.5.4` (pending hash) | `docs/audit/HANDOFF_AUDIT_3.md`, `results/PREREG_EVAL_VAULT_FINAL.md` |
 
 ---
 
