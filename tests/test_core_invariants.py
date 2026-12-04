@@ -7,9 +7,22 @@ import unittest
 import numpy as np
 
 from juncmech.coords import exact_deletion_mh, flank_kmer_diversity, kmer_diversity, kmer_entropy, revcomp
-from juncmech.splits import load_pcawg_split_guard
-from juncmech.tins import scan_exact_tins
-from juncmech.tracks import IntervalIndex, _merge_intervals
+from juncmech.gapped_mh import CanonicalBreakend, extract_breakend_arms, score_canonical_mh
+from juncmech.mixture import (
+    IDX_CNHEJ,
+    IDX_MMBIR,
+    IDX_SSA,
+    IDX_TMEJ,
+    JunctionEvidence,
+    _LOG_PL_HAS_INS,
+    _LOG_PM_NO_INS,
+    compute_delta_tmej,
+    fit_sample_mixture,
+    junction_log_emissions,
+)
+from juncmech.splits import load_gate1_split_guard, load_pcawg_split_guard
+from juncmech.tins import scan_breakend_tins, scan_exact_tins
+from juncmech.tracks import IntervalIndex, _merge_intervals, lookup_rmsk_families
 
 
 class TestSplitGuard(unittest.TestCase):
@@ -210,6 +223,226 @@ class TestIntervalIndex(unittest.TestCase):
         )
         self.assertGreater(kmer_entropy("ACGTACGTACGT", 3), 0.0)
         self.assertGreater(kmer_diversity("ACGTACGTACGT", 3), 0.0)
+
+
+class TestGate1AndMixture(unittest.TestCase):
+    def test_gate1_split_guard_seal(self) -> None:
+        g = load_gate1_split_guard(("DEV",))
+        self.assertEqual(len(g.allowed_sample_keys), 91)
+        with self.assertRaises(PermissionError):
+            load_gate1_split_guard(("VAL_DEV",))
+        with self.assertRaises(PermissionError):
+            load_gate1_split_guard(("VAULT_FINAL",))
+        for sk, sp in g.sample_key_to_split.items():
+            if sp != "DEV":
+                self.assertFalse(g.allow_sample_key(sk))
+
+    def test_extract_breakend_arms_all_4_orientations_and_shift_invariance(self) -> None:
+        # Build two sequences with an embedded 4-bp exact MH + 1 mismatch + 4-bp interrupted MH
+        rng = np.random.default_rng(77)
+        bases = np.array(list("ACGT"))
+        mh = "GCTA"
+        ext = "TGAC"
+        # Canonical right-side match: del_L starts with mh + 'A' + ext + 'C'..., ret_R starts with mh + 'T' + ext + 'G'...
+        left_arm_a = "".join(rng.choice(bases, size=119)) + "C"
+        left_arm_b = "".join(rng.choice(bases, size=119)) + "G"
+        right_arm_a = "C" + "".join(rng.choice(bases, size=119))
+        right_arm_b = "G" + "".join(rng.choice(bases, size=119))
+        seq_a = left_arm_a + mh + "A" + ext + right_arm_a
+        seq_b = left_arm_b + mh + "T" + ext + right_arm_b
+        cut = 120  # 0-based cut immediately before `mh`
+
+        # Test all 4 side combinations (LR, LL, RR, RL) by reverse-complementing the appropriate sequence
+        cases = [
+            ("L", "R", seq_a, cut, seq_b, cut, 1, 1),
+            ("L", "L", seq_a, cut, revcomp(seq_b), len(seq_b) - cut, 1, -1),
+            ("R", "R", revcomp(seq_a), len(seq_a) - cut, seq_b, cut, -1, 1),
+            ("R", "L", revcomp(seq_a), len(seq_a) - cut, revcomp(seq_b), len(seq_b) - cut, -1, -1),
+        ]
+        ref_brk = extract_breakend_arms(seq_a, cut, "L", seq_b, cut, "R", window=80)
+        ref_jxn = ref_brk.retained_L + ref_brk.retained_R
+        for s1, s2, sq1, p1, sq2, p2, d1, d2 in cases:
+            b0 = extract_breakend_arms(sq1, p1, s1, sq2, p2, s2, window=80)
+            self.assertEqual(b0.retained_L + b0.retained_R, ref_jxn, f"Junction mismatch for {s1}{s2}")
+            f0 = score_canonical_mh(b0, max_scan=50)
+            self.assertEqual(f0.m_exact, 4, f"Exact MH mismatch for {s1}{s2}")
+            self.assertEqual(f0.ext_1mm_right, 4, f"1mm ext mismatch for {s1}{s2}")
+            # Shift across all 5 equivalent cuts (0..4)
+            for sh in range(1, 5):
+                b_sh = extract_breakend_arms(sq1, p1 + d1 * sh, s1, sq2, p2 + d2 * sh, s2, window=80)
+                f_sh = score_canonical_mh(b_sh, max_scan=50)
+                self.assertEqual(f_sh.m_exact, f0.m_exact, f"Shift invariance failed for {s1}{s2} shift={sh}")
+                self.assertEqual(f_sh.ext_1mm_best, f0.ext_1mm_best, f"1mm shift invariance failed for {s1}{s2}")
+
+    def test_gapped_mh_interrupted_and_dinuc_calibration(self) -> None:
+        # Build canonical breakend with 1 bp exact MH ('G'), 1 mismatch ('A' vs 'T'), then 5 bp exact match ('CGTAC')
+        ret_L = "C" * 95 + "TTACG"
+        del_L = "G" + "A" + "CGTAC" + "T" * 93
+        del_R = "A" * 95 + "CCTTA"
+        ret_R = "G" + "T" + "CGTAC" + "G" * 93
+        brk = CanonicalBreakend(retained_L=ret_L, deleted_L=del_L, deleted_R=del_R, retained_R=ret_R, ins_seq="")
+        f = score_canonical_mh(brk, max_scan=50)
+        self.assertEqual(f.m_exact, 1)
+        self.assertEqual(f.ext_1mm_right, 5)
+        self.assertEqual(f.ext_1mm_best, 5)
+        self.assertEqual(f.m_interrupted_total, 6)
+        self.assertGreater(f.interrupted_llr_gain_dinuc, 1.5)
+
+        # Regression: neg_log10_p_interrupted must be strictly monotonic in m_exact at fixed ext_1mm_best=5
+        # (m_exact=0 must NOT bypass chi2(df=4) and score higher than m_exact=1!)
+        brk_m0 = CanonicalBreakend(
+            retained_L=ret_L, deleted_L="A" + "CGTAC" + "T" * 94, deleted_R=del_R, retained_R="T" + "CGTAC" + "G" * 94
+        )
+        brk_m1 = CanonicalBreakend(
+            retained_L=ret_L, deleted_L="G" + "A" + "CGTAC" + "T" * 93, deleted_R=del_R, retained_R="G" + "T" + "CGTAC" + "G" * 93
+        )
+        brk_m2 = CanonicalBreakend(
+            retained_L=ret_L, deleted_L="GC" + "A" + "CGTAC" + "T" * 92, deleted_R=del_R, retained_R="GC" + "T" + "CGTAC" + "G" * 92
+        )
+        f0, f1, f2 = score_canonical_mh(brk_m0), score_canonical_mh(brk_m1), score_canonical_mh(brk_m2)
+        self.assertEqual((f0.m_exact, f1.m_exact, f2.m_exact), (0, 1, 2))
+        self.assertEqual((f0.ext_1mm_best, f1.ext_1mm_best, f2.ext_1mm_best), (5, 5, 5))
+        self.assertLess(f0.neg_log10_p_interrupted_uniform, f1.neg_log10_p_interrupted_uniform)
+        self.assertLess(f1.neg_log10_p_interrupted_uniform, f2.neg_log10_p_interrupted_uniform)
+        self.assertLess(f0.neg_log10_p_interrupted_dinuc, f1.neg_log10_p_interrupted_dinuc)
+        self.assertLess(f1.neg_log10_p_interrupted_dinuc, f2.neg_log10_p_interrupted_dinuc)
+
+    def test_breakend_tins_flanking_primer_extension(self) -> None:
+        # 4-bp insertion 'GATC' with 2-bp left primer 'TT' and 2-bp right anchor 'CG' matching snap-back on L arm
+        # Extended template = 'TTGATCCG' (8 bp), revcomp = 'CGGATCAA'
+        rng = np.random.default_rng(123)
+        bases = np.array(list("ACGT"))
+        ret_L = "".join(rng.choice(bases, size=98)) + "TT"
+        del_L = "".join(rng.choice(bases, size=100))
+        # Plant revcomp('TTGATCCG') = 'CGGATCAA' inside del_L at offset +20
+        del_L = del_L[:20] + revcomp("TTGATCCG") + del_L[28:]
+        del_R = "".join(rng.choice(bases, size=100))
+        ret_R = "CG" + "".join(rng.choice(bases, size=98))
+        brk = CanonicalBreakend(retained_L=ret_L, deleted_L=del_L, deleted_R=del_R, retained_R=ret_R, ins_seq="GATC")
+        tf = scan_breakend_tins(brk, window=100)
+        self.assertTrue(tf.is_full_ins_match)
+        self.assertEqual(tf.best_match_len, 4)
+        self.assertGreaterEqual(tf.extended_match_len, 8)
+        self.assertEqual(tf.match_strand, "snapback")
+        self.assertGreater(tf.neg_log10_p_tins_dinuc, 1.0)
+
+    def test_tins_regression_N_flanks_tandem_substring_and_palindrome_trials(self) -> None:
+        # 1. 'N' bases in flanking arms must NEVER extend flanking_mh_len (either direct or snapback)
+        brk_n = CanonicalBreakend(
+            retained_L="A" * 80 + "N" * 20,
+            deleted_L="C" * 10 + "N" * 10 + "ACGT" + "N" * 10 + "C" * 66,
+            deleted_R="G" * 100,
+            retained_R="N" * 20 + "T" * 80,
+            ins_seq="ACGT",
+        )
+        tf_n = scan_breakend_tins(brk_n, window=100)
+        self.assertTrue(tf_n.is_full_ins_match)
+        self.assertEqual(tf_n.flanking_mh_len, 0)
+        self.assertEqual(tf_n.extended_match_len, 4)
+
+        # 2. Pure 10-bp tandem duplication must NOT leak into Step-2 substring match as a 9-bp TINS
+        ins_tand = "ACGTTAGCCA"
+        brk_tand = CanonicalBreakend(
+            retained_L="G" * 90 + ins_tand,
+            deleted_L="T" * 100,
+            deleted_R="C" * 100,
+            retained_R="A" * 100,
+            ins_seq=ins_tand,
+        )
+        tf_tand = scan_breakend_tins(brk_tand, window=100)
+        self.assertTrue(tf_tand.is_tandem_dup)
+        self.assertEqual(tf_tand.best_match_len, 0)
+        self.assertEqual(tf_tand.neg_log10_p_tins_dinuc, 0.0)
+
+        # 3. Symmetry-breaking snap-back extension on palindromic ins='GATC' uses 2x strand trials
+        #    (must equal uniform score of a non-palindromic 4-bp ins with identical 8-bp extended match!)
+        brk_pal = CanonicalBreakend(
+            retained_L="A" * 98 + "TT",
+            deleted_L="C" * 30 + revcomp("TTGATCCG") + "C" * 62,
+            deleted_R="G" * 100,
+            retained_R="CG" + "A" * 98,
+            ins_seq="GATC",
+        )
+        brk_nonpal = CanonicalBreakend(
+            retained_L="A" * 98 + "TT",
+            deleted_L="C" * 30 + revcomp("TTGATTCG") + "C" * 62,
+            deleted_R="G" * 100,
+            retained_R="CG" + "A" * 98,
+            ins_seq="GATT",
+        )
+        tf_pal = scan_breakend_tins(brk_pal, window=100)
+        tf_nonpal = scan_breakend_tins(brk_nonpal, window=100)
+        self.assertEqual(tf_pal.extended_match_len, 8)
+        self.assertEqual(tf_nonpal.extended_match_len, 8)
+        self.assertAlmostEqual(tf_pal.neg_log10_p_tins_uniform, tf_nonpal.neg_log10_p_tins_uniform, places=10)
+
+    def test_mixture_normalization_and_hurdle_monotonicity(self) -> None:
+        # 1. Exact PMF normalization across all 5 pathways
+        np.testing.assert_allclose(np.exp(_LOG_PM_NO_INS).sum(axis=1), np.ones(5), atol=1e-12)
+        np.testing.assert_allclose(np.exp(_LOG_PL_HAS_INS[:, 1:]).sum(axis=1), np.ones(5), atol=1e-12)
+
+        # 2. Regression: Hurdle-Exponential at s_int = 1.4 must jump POSITIVELY (not negatively!) for TMEJ vs cNHEJ
+        def _llr_tmej_vs_cnhej(s_int: float) -> float:
+            ev = JunctionEvidence(1, 3 if s_int > 0 else 0, s_int, 0, False, 0.0, "none", True, False, False, 0.65, False)
+            ll = junction_log_emissions(ev)
+            return float(ll[IDX_TMEJ] - ll[IDX_CNHEJ])
+
+        llr_below = _llr_tmej_vs_cnhej(1.399)
+        llr_at = _llr_tmej_vs_cnhej(1.401)
+        llr_mid = _llr_tmej_vs_cnhej(2.0)
+        llr_hi = _llr_tmej_vs_cnhej(3.0)
+        self.assertGreater(llr_at, llr_below)
+        self.assertGreater(llr_mid, llr_at)
+        self.assertGreater(llr_hi, llr_mid)
+
+        # 3. Long homeologous alignment (m=4, ext=6 -> m_int_tot=10) favors SSA over all other pathways including MMBIR
+        ev_hom = JunctionEvidence(4, 6, 3.0, 0, False, 0.0, "none", True, False, False, 0.65, False)
+        ll_hom = junction_log_emissions(ev_hom)
+        self.assertGreater(ll_hom[IDX_SSA], ll_hom[IDX_MMBIR])
+        self.assertGreater(ll_hom[IDX_SSA], ll_hom[IDX_TMEJ])
+        self.assertGreater(ll_hom[IDX_SSA], ll_hom[IDX_CNHEJ])
+
+    def test_nested_rmsk_family_lookup(self) -> None:
+        # Enclosing L1 [1000, 6000) containing nested Alu [2000, 2300) and adjacent MIR [5995, 6200)
+        starts = np.asarray([1000, 2000, 5995], dtype=np.int32)
+        ends = np.asarray([6000, 2300, 6200], dtype=np.int32)
+        max_ends = np.maximum.accumulate(ends)
+        fam_idx = {"chr1": (starts, ends, max_ends, ["L1", "Alu", "MIR"])}
+
+        # Inside L1 strictly after the nested Alu -> must still find L1 (previously missed!)
+        self.assertEqual(lookup_rmsk_families(fam_idx, "chr1", 3500, pad=10), frozenset({"L1"}))
+        # Inside nested Alu -> must return BOTH L1 and Alu
+        self.assertEqual(lookup_rmsk_families(fam_idx, "chr1", 2150, pad=10), frozenset({"L1", "Alu"}))
+        # At boundary between L1 and MIR -> must return BOTH
+        self.assertEqual(lookup_rmsk_families(fam_idx, "1", 5998, pad=10), frozenset({"L1", "MIR"}))
+        # Outside all intervals -> empty
+        self.assertEqual(lookup_rmsk_families(fam_idx, "chr1", 500, pad=10), frozenset())
+
+    def test_mixture_separates_cnhej_tmej_ssa_artifact(self) -> None:
+        ev_cnhej = [
+            JunctionEvidence(0, 0, 0.0, 0, False, 0.0, "none", True, False, False, 0.65, False)
+            for _ in range(40)
+        ]
+        ev_tmej = [
+            JunctionEvidence(4, 0, 0.0, 0, False, 0.0, "none", True, False, False, 0.65, False)
+            for _ in range(25)
+        ] + [
+            JunctionEvidence(0, 0, 0.0, 8, False, 3.0, "snapback", True, False, False, 0.65, False)
+            for _ in range(15)
+        ]
+        ev_art = [
+            JunctionEvidence(2, 0, 0.0, 0, False, 0.0, "none", False, True, False, 0.20, True)
+            for _ in range(20)
+        ]
+        fit_c = fit_sample_mixture(ev_cnhej)
+        fit_t = fit_sample_mixture(ev_tmej)
+        fit_a = fit_sample_mixture(ev_art)
+        self.assertGreater(fit_c.pi_bio["cNHEJ"], 0.80)
+        self.assertGreater(fit_t.pi_bio["TMEJ"], 0.85)
+        self.assertGreater(fit_a.pi_5["Artifact"], 0.90)
+        delta = compute_delta_tmej(fit_t, fit_c)
+        self.assertLess(delta["delta_tmej"], -0.70)
+        self.assertGreater(delta["prob_reversion_lt0"], 0.999)
 
 
 if __name__ == "__main__":

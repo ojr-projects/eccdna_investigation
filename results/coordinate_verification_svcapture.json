@@ -1,0 +1,100 @@
+{
+  "split": "DEV_ONLY",
+  "dev_split_read_junctions_verified": 21167,
+  "non_split_imprecise_skipped": 10117,
+  "non_dev_skipped": 23493,
+  "multi_sample_skipped": 0,
+  "by_orientation": {
+    "D_LR": {
+      "total": 1118,
+      "blunt_reported": 168,
+      "blunt_exact_0": 168,
+      "mh_reported": 731,
+      "mh_exact_eq_reported": 705,
+      "jb_len_eq_mh": 731,
+      "jb_exact_match_arm": 729,
+      "jb_exact_match_both_arms": 705,
+      "mh_ref_lt_reported_snp_or_mismatch": 26
+    },
+    "I_LL": {
+      "total": 1797,
+      "mh_reported": 1493,
+      "mh_exact_eq_reported": 1216,
+      "jb_len_eq_mh": 1493,
+      "jb_exact_match_arm": 1472,
+      "jb_exact_match_both_arms": 1217,
+      "blunt_reported": 136,
+      "blunt_exact_0": 136,
+      "mh_ref_lt_reported_snp_or_mismatch": 274,
+      "mh_ref_gt_reported": 3
+    },
+    "I_RR": {
+      "total": 1824,
+      "mh_reported": 1518,
+      "mh_exact_eq_reported": 1252,
+      "jb_len_eq_mh": 1518,
+      "jb_exact_match_arm": 1494,
+      "jb_exact_match_both_arms": 1252,
+      "blunt_reported": 142,
+      "blunt_exact_0": 142,
+      "mh_ref_lt_reported_snp_or_mismatch": 264,
+      "mh_ref_gt_reported": 2
+    },
+    "L_LR": {
+      "total": 16164,
+      "mh_reported": 10262,
+      "mh_exact_eq_reported": 10160,
+      "jb_len_eq_mh": 10262,
+      "jb_exact_match_arm": 10257,
+      "jb_exact_match_both_arms": 10166,
+      "mh_ref_lt_reported_snp_or_mismatch": 96,
+      "blunt_reported": 1459,
+      "blunt_exact_0": 1459,
+      "mh_ref_gt_reported": 6
+    },
+    "T_LL": {
+      "total": 65,
+      "mh_reported": 50,
+      "mh_exact_eq_reported": 43,
+      "jb_len_eq_mh": 50,
+      "jb_exact_match_arm": 49,
+      "jb_exact_match_both_arms": 44,
+      "blunt_reported": 9,
+      "blunt_exact_0": 9,
+      "mh_ref_lt_reported_snp_or_mismatch": 6,
+      "mh_ref_gt_reported": 1
+    },
+    "T_LR": {
+      "total": 141,
+      "mh_reported": 110,
+      "mh_exact_eq_reported": 95,
+      "jb_len_eq_mh": 110,
+      "jb_exact_match_arm": 108,
+      "jb_exact_match_both_arms": 95,
+      "blunt_reported": 15,
+      "blunt_exact_0": 15,
+      "mh_ref_lt_reported_snp_or_mismatch": 14,
+      "mh_ref_gt_reported": 1
+    },
+    "T_RR": {
+      "total": 58,
+      "blunt_reported": 10,
+      "blunt_exact_0": 10,
+      "mh_reported": 43,
+      "mh_exact_eq_reported": 36,
+      "jb_len_eq_mh": 43,
+      "jb_exact_match_arm": 41,
+      "jb_exact_match_both_arms": 34,
+      "mh_ref_lt_reported_snp_or_mismatch": 7
+    }
+  },
+  "ins_checks": {
+    "total_ins": 5021,
+    "len_matches_abs_mh": 5021,
+    "in_bounds": 5021
+  },
+  "canonical_shift_invariance": {
+    "checked": 2000,
+    "exact_m_and_1mm_invariant": 2000
+  }
+}

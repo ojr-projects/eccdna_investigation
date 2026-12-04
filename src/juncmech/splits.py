@@ -20,6 +20,8 @@ SPLITS_DIR = REPO_ROOT / "splits"
 DONOR_MANIFEST = SPLITS_DIR / "pcawg_donor_splits.tsv"
 ALIQUOT_MANIFEST = SPLITS_DIR / "pcawg_aliquot_splits.tsv"
 PROTOCOL_MD = SPLITS_DIR / "SPLIT_PROTOCOL.md"
+GATE1_MANIFEST = SPLITS_DIR / "gate1_sample_splits.tsv"
+GATE1_PROTOCOL_MD = SPLITS_DIR / "GATE1_SPLIT_PROTOCOL.md"
 
 SEALED_SPLITS = frozenset({"VAL_DEV", "VAULT_FINAL"})
 
@@ -121,4 +123,63 @@ def load_pcawg_split_guard(
         donor_to_split=donor_to_split,
         aliquot_to_donor=aliquot_to_donor,
         specimen_to_donor=specimen_to_donor,
+    )
+
+
+@dataclass(frozen=True)
+class Gate1SplitGuard:
+    allowed_splits: frozenset[str]
+    allowed_sample_keys: frozenset[str]
+    sample_key_to_split: dict[str, str]
+    sample_key_to_arm: dict[str, str]
+    sample_key_to_cell_line: dict[str, str]
+
+    def allow_sample_key(self, sample_key: str) -> bool:
+        return sample_key in self.allowed_sample_keys
+
+
+def load_gate1_split_guard(
+    allowed_splits: tuple[str, ...] = ("DEV",),
+    *,
+    allow_sealed_vault: bool = False,
+    verify_sha256: bool = True,
+) -> Gate1SplitGuard:
+    allowed = frozenset(allowed_splits)
+    if not allowed:
+        raise ValueError("allowed_splits must be non-empty")
+    if (allowed & SEALED_SPLITS) and not allow_sealed_vault:
+        raise PermissionError(
+            f"Refusing to open sealed Gate 1 vault split(s) {sorted(allowed & SEALED_SPLITS)} "
+            "without explicit allow_sealed_vault=True (forbidden during SANDBOX)."
+        )
+
+    if verify_sha256:
+        expected = _parse_protocol_hashes(GATE1_PROTOCOL_MD)
+        rel = "splits/gate1_sample_splits.tsv"
+        if rel not in expected:
+            raise RuntimeError(f"Missing SHA256 entry for {rel} in {GATE1_PROTOCOL_MD}")
+        actual = _sha256_file(GATE1_MANIFEST)
+        if actual != expected[rel]:
+            raise RuntimeError(f"SHA256 mismatch for {rel}: expected {expected[rel]}, got {actual}")
+
+    key_to_split: dict[str, str] = {}
+    key_to_arm: dict[str, str] = {}
+    key_to_cl: dict[str, str] = {}
+    allowed_keys: set[str] = set()
+    with GATE1_MANIFEST.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh, delimiter="\t"):
+            sk = row["sampleKey"]
+            sp = row["split"]
+            key_to_split[sk] = sp
+            key_to_arm[sk] = row["pathway_arm"]
+            key_to_cl[sk] = row["cell_line"]
+            if sp in allowed:
+                allowed_keys.add(sk)
+
+    return Gate1SplitGuard(
+        allowed_splits=allowed,
+        allowed_sample_keys=frozenset(allowed_keys),
+        sample_key_to_split=key_to_split,
+        sample_key_to_arm=key_to_arm,
+        sample_key_to_cell_line=key_to_cl,
     )

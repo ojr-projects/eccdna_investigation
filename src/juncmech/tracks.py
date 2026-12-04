@@ -141,3 +141,58 @@ def load_rmsk_indices(
             if rep_class in LOW_COMPLEXITY_CLASSES:
                 raw_lc[c].append((s, e))
     return _merge_intervals(raw_all), _merge_intervals(raw_lc)
+
+
+def load_dispersed_rmsk_families(
+    rmsk_txt_gz: Path, allowed_chroms: set[str] | None = None
+) -> dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]]:
+    """Load non-simple-repeat RepeatMasker (start, end, prefix_max_end, repFamily) arrays."""
+    raw: dict[str, list[tuple[int, int, str]]] = defaultdict(list)
+    with gzip.open(rmsk_txt_gz, "rt") as fh:
+        for line in fh:
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            c = normalize_chrom(parts[5])
+            if allowed_chroms is not None and c not in allowed_chroms:
+                continue
+            if parts[11] in LOW_COMPLEXITY_CLASSES:
+                continue
+            s, e = int(parts[6]), int(parts[7])
+            if e > s:
+                raw[c].append((s, e, parts[12]))
+    out: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]] = {}
+    for c, rows in raw.items():
+        rows.sort()
+        starts = np.asarray([r[0] for r in rows], dtype=np.int32)
+        ends = np.asarray([r[1] for r in rows], dtype=np.int32)
+        max_ends = np.maximum.accumulate(ends)
+        out[c] = (starts, ends, max_ends, [r[2] for r in rows])
+    return out
+
+
+def lookup_rmsk_families(
+    fam_idx: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, list[str]]],
+    chrom: str,
+    pos0: int,
+    pad: int = 10,
+) -> frozenset[str]:
+    """Return all dispersed RepeatMasker families overlapping [pos0 - pad, pos0 + pad).
+
+    Uses prefix-max `max_ends` so nested/overlapping elements (e.g. an Alu inside a longer L1)
+    never shadow an enclosing interval.
+    """
+    tup = fam_idx.get(normalize_chrom(chrom))
+    if tup is None:
+        return frozenset()
+    starts, ends, max_ends, fams = tup
+    q_start = pos0 - pad
+    q_end = pos0 + pad
+    idx = int(np.searchsorted(starts, q_end, side="left")) - 1
+    found: set[str] = set()
+    i = idx
+    while i >= 0 and int(max_ends[i]) > q_start:
+        if int(ends[i]) > q_start:
+            found.add(fams[i])
+        i -= 1
+    return frozenset(found)
