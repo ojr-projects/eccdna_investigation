@@ -1,0 +1,64 @@
+{
+  "split": "DEV_ONLY",
+  "dev_amplicon_files": 4663,
+  "non_dev_files_skipped": 3211,
+  "imprecise_skipped": 15250,
+  "intrachrom_checked": 18604,
+  "interchrom_not_in_stream": 4725,
+  "by_orientation": {
+    "++": {
+      "checked": 4458,
+      "blunt_reported": 718,
+      "blunt_exact_0": 718,
+      "mh_reported": 2937,
+      "mh_exact_noshift": 431,
+      "mh_ge_noshift": 650,
+      "mh_exact_shift_hl": 2877,
+      "mh_ge_shift_hl": 2880,
+      "mh_strand_checked": 576,
+      "mh_strand_canonical_exact": 282,
+      "mh_strand_rc_exact": 293
+    },
+    "+-": {
+      "checked": 6080,
+      "mh_reported": 4070,
+      "mh_exact_shift_hl": 3835,
+      "mh_ge_shift_hl": 3865,
+      "blunt_reported": 919,
+      "blunt_exact_0": 919,
+      "mh_strand_checked": 1339,
+      "mh_strand_canonical_exact": 1324,
+      "mh_exact_noshift": 492,
+      "mh_ge_noshift": 701
+    },
+    "-+": {
+      "checked": 3594,
+      "blunt_reported": 680,
+      "blunt_exact_0": 680,
+      "mh_reported": 2225,
+      "mh_strand_checked": 372,
+      "mh_strand_canonical_exact": 370,
+      "mh_exact_shift_hl": 2153,
+      "mh_ge_shift_hl": 2162,
+      "mh_exact_noshift": 350,
+      "mh_ge_noshift": 523
+    },
+    "--": {
+      "checked": 4472,
+      "mh_reported": 2910,
+      "mh_strand_checked": 556,
+      "mh_strand_rc_exact": 294,
+      "mh_exact_shift_hl": 2859,
+      "mh_ge_shift_hl": 2863,
+      "blunt_reported": 707,
+      "blunt_exact_0": 707,
+      "mh_exact_noshift": 434,
+      "mh_ge_noshift": 640,
+      "mh_strand_canonical_exact": 262
+    }
+  },
+  "ins_checks": {
+    "total_ins": 3438,
+    "len_eq_abs_hl": 3438
+  }
+}

@@ -6,7 +6,15 @@ import unittest
 
 import numpy as np
 
-from juncmech.coords import exact_deletion_mh, flank_kmer_diversity, kmer_diversity, kmer_entropy, revcomp
+from juncmech.coords import (
+    amplicon_ins_to_canonical,
+    amplicon_to_canonical_cuts,
+    exact_deletion_mh,
+    flank_kmer_diversity,
+    kmer_diversity,
+    kmer_entropy,
+    revcomp,
+)
 from juncmech.gapped_mh import CanonicalBreakend, extract_breakend_arms, score_canonical_mh
 from juncmech.mixture import (
     IDX_CNHEJ,
@@ -20,7 +28,11 @@ from juncmech.mixture import (
     fit_sample_mixture,
     junction_log_emissions,
 )
-from juncmech.splits import load_gate1_split_guard, load_pcawg_split_guard
+from juncmech.splits import (
+    load_gate1_split_guard,
+    load_hmf_amplicon_split_guard,
+    load_pcawg_split_guard,
+)
 from juncmech.tins import scan_breakend_tins, scan_exact_tins
 from juncmech.tracks import IntervalIndex, _merge_intervals, lookup_rmsk_families
 
@@ -443,6 +455,128 @@ class TestGate1AndMixture(unittest.TestCase):
         delta = compute_delta_tmej(fit_t, fit_c)
         self.assertLess(delta["delta_tmej"], -0.70)
         self.assertGreater(delta["prob_reversion_lt0"], 0.999)
+
+    def test_hmf_amplicon_split_guard_and_coords(self) -> None:
+        g_dev = load_hmf_amplicon_split_guard(("DEV",))
+        self.assertGreater(len(g_dev.allowed_samples), 1000)
+        with self.assertRaises(PermissionError):
+            load_hmf_amplicon_split_guard(("VAL_DEV",))
+        with self.assertRaises(PermissionError):
+            load_hmf_amplicon_split_guard(("VAULT_FINAL",))
+        self.assertFalse(g_dev.allow_sample("NONEXISTENT_SAMPLE_XYZ"))
+
+        # Verify amplicon_to_canonical_cuts across L-R and L-L orientations (blunt + 4-bp MH)
+        rng = np.random.default_rng(77)
+        bases = np.array(list("ACGT"))
+        mh = "GCTA"
+        left_a = "".join(rng.choice(bases, size=100)) + "A"
+        right_a = "C" + "".join(rng.choice(bases, size=100))
+        left_b = "".join(rng.choice(bases, size=100)) + "T"
+        right_b = "G" + "".join(rng.choice(bases, size=100))
+        seq_a = left_a + mh + right_a
+        seq_b = left_b + mh + right_b
+        cut_a = len(left_a)
+        cut_b = len(left_b)
+        c1, s1, c2, s2 = amplicon_to_canonical_cuts(cut_a + 3, cut_a - 10, cut_b, cut_b + 10, 4)
+        self.assertEqual((c1, s1, c2, s2), (cut_a, "L", cut_b, "R"))
+        brk_lr = extract_breakend_arms(seq_a, c1, s1, seq_b, c2, s2, window=60)
+        self.assertEqual(score_canonical_mh(brk_lr, max_scan=40).m_exact, 4)
+
+        seq_b_rc = revcomp(seq_b)
+        cut_b_rc_after_mh = len(seq_b) - cut_b
+        c1_ll, s1_ll, c2_ll, s2_ll = amplicon_to_canonical_cuts(
+            cut_a + 3, cut_a - 10, cut_b_rc_after_mh - 1, cut_b_rc_after_mh - 20, 4
+        )
+        self.assertEqual((s1_ll, s2_ll), ("L", "L"))
+        brk_ll = extract_breakend_arms(seq_a, c1_ll, s1_ll, seq_b_rc, c2_ll, s2_ll, window=60)
+        self.assertEqual(score_canonical_mh(brk_ll, max_scan=40).m_exact, 4)
+
+        self.assertEqual(amplicon_to_canonical_cuts(500, 400, 900, 1000, 0), (501, "L", 900, "R"))
+        self.assertEqual(amplicon_to_canonical_cuts(500, 600, 900, 800, 0), (500, "R", 901, "L"))
+        self.assertEqual(amplicon_to_canonical_cuts(500, 400, 900, 1000, -5), (501, "L", 900, "R"))
+
+        # Verify all 4 orientations for MH > 0 (including RL and RR!)
+        seq_a_rc = revcomp(seq_a)
+        cut_a_rc_after_mh = len(seq_a) - cut_a
+        # R-L (-+): arm1 right of cut_a_rc_after_mh - 4 (includes 4 bp MH going left -> pos1 = cut_a_rc_after_mh - 4)
+        c1_rl, s1_rl, c2_rl, s2_rl = amplicon_to_canonical_cuts(
+            cut_a_rc_after_mh - 4, cut_a_rc_after_mh + 10, cut_b_rc_after_mh - 1, cut_b_rc_after_mh - 20, 4
+        )
+        self.assertEqual((s1_rl, s2_rl), ("R", "L"))
+        brk_rl = extract_breakend_arms(seq_a_rc, c1_rl, s1_rl, seq_b_rc, c2_rl, s2_rl, window=60)
+        self.assertEqual(score_canonical_mh(brk_rl, max_scan=40).m_exact, 4)
+        # R-R (--): arm1 right, arm2 right
+        c1_rr, s1_rr, c2_rr, s2_rr = amplicon_to_canonical_cuts(
+            cut_a_rc_after_mh - 4, cut_a_rc_after_mh + 10, cut_b, cut_b + 10, 4
+        )
+        self.assertEqual((s1_rr, s2_rr), ("R", "R"))
+        brk_rr = extract_breakend_arms(seq_a_rc, c1_rr, s1_rr, seq_b, c2_rr, s2_rr, window=60)
+        self.assertEqual(score_canonical_mh(brk_rr, max_scan=40).m_exact, 4)
+
+    def test_amplicon_ins_to_canonical_strand_and_tins_recovery(self) -> None:
+        raw = "AGTCGA"
+        rc = revcomp(raw)
+        # Intrachromosomal '+-' and interchromosomal '-+' MUST revcomp; intra '-+' and inter '+-' stay forward
+        self.assertEqual(amplicon_ins_to_canonical(raw, "chr1", "1", "+-"), rc)
+        self.assertEqual(amplicon_ins_to_canonical(raw, "chr1", "chr1", "-+"), raw)
+        self.assertEqual(amplicon_ins_to_canonical(raw, "chr1", "chr2", "+-"), raw)
+        self.assertEqual(amplicon_ins_to_canonical(raw, "chr1", "chr2", "-+"), rc)
+        # '++' and '--' pass through uppercase
+        self.assertEqual(amplicon_ins_to_canonical("agtcga", "chr1", "chr1", "++"), raw)
+        self.assertEqual(amplicon_ins_to_canonical("agtcga", "chr1", "chr2", "--"), raw)
+        self.assertEqual(amplicon_ins_to_canonical("", "chr1", "chr1", "+-"), "")
+
+        # End-to-end regression 1: deletion-like (+-) immediate 8-bp hairpin snap-back TINS
+        # SV_summary (+-) reports homology_sequence = revcomp(true_ins) (which matches ret_L[-8:] like a tandem dup!)
+        rng = np.random.default_rng(99)
+        bases = np.array(list("ACGT"))
+        true_ins = "GCTATGCG"  # non-palindromic 8 bp; revcomp = "CGCATAGC"
+        sv_reported_hs = revcomp(true_ins)
+        ret_L = "".join(rng.choice(bases, size=92)) + sv_reported_hs  # immediate left copy == revcomp(true_ins)!
+        del_L = "".join(rng.choice(bases, size=100))
+        del_R = "".join(rng.choice(bases, size=100))
+        ret_R = "".join(rng.choice(bases, size=100))
+
+        # Passing un-oriented sv_reported_hs wrongly flags a genuine immediate snap-back as tandem dup!
+        brk_wrong = CanonicalBreakend(retained_L=ret_L, deleted_L=del_L, deleted_R=del_R, retained_R=ret_R, ins_seq=sv_reported_hs)
+        tf_wrong = scan_breakend_tins(brk_wrong, window=100)
+        self.assertTrue(tf_wrong.is_tandem_dup)
+
+        # Orienting with amplicon_ins_to_canonical recovers the genuine snap-back TINS!
+        ins_fixed = amplicon_ins_to_canonical(sv_reported_hs, "chr1", "chr1", "+-")
+        brk_ok = CanonicalBreakend(retained_L=ret_L, deleted_L=del_L, deleted_R=del_R, retained_R=ret_R, ins_seq=ins_fixed)
+        tf_ok = scan_breakend_tins(brk_ok, window=100)
+        self.assertFalse(tf_ok.is_tandem_dup)
+        self.assertEqual(tf_ok.match_strand, "snapback")
+        self.assertTrue(tf_ok.is_full_ins_match)
+        self.assertGreater(tf_ok.neg_log10_p_tins_dinuc, 1.5)
+
+        # End-to-end regression 2: deletion-like (+-) direct TINS with 3-bp left + 3-bp right flanking primer MH
+        # Extended template = "TTA" + "GCTAT" + "GGC" (11 bp) planted at +25 in del_L
+        ret_L2 = "C" * 97 + "TTA"
+        del_L2 = "A" * 25 + "TTAGCTATGGC" + "A" * 64
+        del_R2 = "G" * 100
+        ret_R2 = "GGC" + "T" * 97
+        sv_hs2 = revcomp("GCTAT")  # SV_summary (+-) reports revcomp
+        tf_wrong2 = scan_breakend_tins(
+            CanonicalBreakend(retained_L=ret_L2, deleted_L=del_L2, deleted_R=del_R2, retained_R=ret_R2, ins_seq=sv_hs2),
+            window=100,
+        )
+        tf_ok2 = scan_breakend_tins(
+            CanonicalBreakend(
+                retained_L=ret_L2,
+                deleted_L=del_L2,
+                deleted_R=del_R2,
+                retained_R=ret_R2,
+                ins_seq=amplicon_ins_to_canonical(sv_hs2, "chr1", "chr1", "+-"),
+            ),
+            window=100,
+        )
+        self.assertEqual(tf_wrong2.flanking_mh_len, 0)
+        self.assertEqual(tf_wrong2.match_strand, "snapback")
+        self.assertGreaterEqual(tf_ok2.flanking_mh_len, 6)
+        self.assertEqual(tf_ok2.match_strand, "direct")
+        self.assertGreater(tf_ok2.neg_log10_p_tins_dinuc, tf_wrong2.neg_log10_p_tins_dinuc + 2.0)
 
 
 if __name__ == "__main__":

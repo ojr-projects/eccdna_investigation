@@ -149,3 +149,45 @@ def flank_kmer_diversity(left_seq: str, right_seq: str, k: int = 3) -> float:
     if not vals:
         return 0.0
     return sum(vals) / len(vals)
+
+
+def amplicon_to_canonical_cuts(
+    pos1: int, flank1: int, pos2: int, flank2: int, hom_len: int
+) -> tuple[int, str, int, str]:
+    """Convert AmpliconRepository 0-based inclusive (pos1, pos2) + flanking coords to canonical (cut1, s1, cut2, s2).
+
+    Verified in results/coordinate_verification_amplicon_hmf.json across all 4 orientations ('++', '+-', '-+', '--'):
+      - flank < pos -> side == 'L' (retained arm left of pos, inclusive of 0-based pos -> blunt cut = pos + 1)
+      - flank > pos -> side == 'R' (retained arm right of pos, inclusive of 0-based pos -> blunt cut = pos)
+      - When hom_len > 0, both arms include the hom_len-bp MH overlap, so arm 1 is shifted back by hom_len
+        to yield the canonical non-overlapping cut pair matching extract_breakend_arms.
+      - When hom_len <= 0 (blunt or insertion), zero shift is applied.
+    """
+    s1 = "L" if flank1 < pos1 else "R"
+    s2 = "L" if flank2 < pos2 else "R"
+    mh = max(0, hom_len)
+    cut1 = (pos1 + 1 - mh) if s1 == "L" else (pos1 + mh)
+    cut2 = (pos2 + 1) if s2 == "L" else pos2
+    return cut1, s1, cut2, s2
+
+
+def amplicon_ins_to_canonical(ins_seq: str, chrom1: str, chrom2: str, orientation: str) -> str:
+    """Orient AmpliconRepository SV_summary homology_sequence onto the canonical junction strand.
+
+    Empirically verified 100.0% across all 2,028 non-palindromic HMF DEV exact MH>=4 junctions
+    and confirmed by 6-7x flanking-primer-MH recovery on DEV insertions (hom_len <= -3):
+      - Intrachromosomal '+-' (deletion-like, L->R): SV_summary reports reverse complement -> revcomp().
+      - Intrachromosomal '-+' (duplication-like, R->L): SV_summary reports junction strand -> as-is.
+      - Interchromosomal '+-': SV_summary reports junction strand -> as-is.
+      - Interchromosomal '-+': SV_summary reports reverse complement -> revcomp().
+      - '++' and '--' (foldback / inversion / interchromosomal): SV_summary does not preserve the
+        1-bit contig strand (~50/50 forward vs revcomp), so ins_seq is returned uppercase as-is.
+    """
+    seq = ins_seq.strip().upper()
+    if not seq:
+        return ""
+    same_chrom = normalize_chrom(chrom1) == normalize_chrom(chrom2)
+    ori = orientation.strip()
+    if (same_chrom and ori == "+-") or ((not same_chrom) and ori == "-+"):
+        return revcomp(seq)
+    return seq

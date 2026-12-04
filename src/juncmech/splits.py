@@ -22,6 +22,8 @@ ALIQUOT_MANIFEST = SPLITS_DIR / "pcawg_aliquot_splits.tsv"
 PROTOCOL_MD = SPLITS_DIR / "SPLIT_PROTOCOL.md"
 GATE1_MANIFEST = SPLITS_DIR / "gate1_sample_splits.tsv"
 GATE1_PROTOCOL_MD = SPLITS_DIR / "GATE1_SPLIT_PROTOCOL.md"
+HMF_AMP_MANIFEST = SPLITS_DIR / "hmf_amplicon_splits.tsv"
+GATE2B_PROTOCOL_MD = SPLITS_DIR / "GATE2B_SPLIT_PROTOCOL.md"
 
 SEALED_SPLITS = frozenset({"VAL_DEV", "VAULT_FINAL"})
 
@@ -182,4 +184,58 @@ def load_gate1_split_guard(
         sample_key_to_split=key_to_split,
         sample_key_to_arm=key_to_arm,
         sample_key_to_cell_line=key_to_cl,
+    )
+
+
+@dataclass(frozen=True)
+class HMFAmpliconSplitGuard:
+    allowed_splits: frozenset[str]
+    allowed_samples: frozenset[str]
+    sample_to_split: dict[str, str]
+    sample_to_top_class: dict[str, str]
+
+    def allow_sample(self, sample_name: str) -> bool:
+        return sample_name in self.allowed_samples
+
+
+def load_hmf_amplicon_split_guard(
+    allowed_splits: tuple[str, ...] = ("DEV",),
+    *,
+    allow_sealed_vault: bool = False,
+    verify_sha256: bool = True,
+) -> HMFAmpliconSplitGuard:
+    allowed = frozenset(allowed_splits)
+    if not allowed:
+        raise ValueError("allowed_splits must be non-empty")
+    if (allowed & SEALED_SPLITS) and not allow_sealed_vault:
+        raise PermissionError(
+            f"Refusing to open sealed HMF Amplicon vault split(s) {sorted(allowed & SEALED_SPLITS)} "
+            "without explicit allow_sealed_vault=True (forbidden during SANDBOX)."
+        )
+    if verify_sha256:
+        expected = _parse_protocol_hashes(GATE2B_PROTOCOL_MD)
+        rel = "splits/hmf_amplicon_splits.tsv"
+        if rel not in expected:
+            raise RuntimeError(f"Missing SHA256 entry for {rel} in {GATE2B_PROTOCOL_MD}")
+        actual = _sha256_file(HMF_AMP_MANIFEST)
+        if actual != expected[rel]:
+            raise RuntimeError(f"SHA256 mismatch for {rel}: expected {expected[rel]}, got {actual}")
+
+    s_to_sp: dict[str, str] = {}
+    s_to_cls: dict[str, str] = {}
+    allowed_s: set[str] = set()
+    with HMF_AMP_MANIFEST.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh, delimiter="\t"):
+            sn = row["sample_name"]
+            sp = row["split"]
+            s_to_sp[sn] = sp
+            s_to_cls[sn] = row["top_amplicon_class"]
+            if sp in allowed:
+                allowed_s.add(sn)
+
+    return HMFAmpliconSplitGuard(
+        allowed_splits=allowed,
+        allowed_samples=frozenset(allowed_s),
+        sample_to_split=s_to_sp,
+        sample_to_top_class=s_to_cls,
     )
