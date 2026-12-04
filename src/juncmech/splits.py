@@ -25,11 +25,7 @@ GATE1_PROTOCOL_MD = SPLITS_DIR / "GATE1_SPLIT_PROTOCOL.md"
 HMF_AMP_MANIFEST = SPLITS_DIR / "hmf_amplicon_splits.tsv"
 GATE2B_PROTOCOL_MD = SPLITS_DIR / "GATE2B_SPLIT_PROTOCOL.md"
 
-SEALED_COHORT_SPLITS = frozenset(
-    {
-        ("hmf_amplicon", "VAULT_FINAL"),  # Kept physically sealed per AUDIT 2 Steer 24 & O.J.R. Option 1
-    }
-)
+SEALED_COHORT_SPLITS: frozenset[tuple[str, str]] = frozenset()
 
 
 def _check_cohort_seal(cohort: str, allowed: frozenset[str], allow_sealed_vault: bool) -> None:

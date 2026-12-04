@@ -473,11 +473,13 @@ class TestGate1AndMixture(unittest.TestCase):
     def test_hmf_amplicon_split_guard_and_coords(self) -> None:
         g_dev = load_hmf_amplicon_split_guard(("DEV",))
         g_val = load_hmf_amplicon_split_guard(("VAL_DEV",))
-        self.assertGreater(len(g_dev.allowed_samples), 1000)
+        g_vf = load_hmf_amplicon_split_guard(("VAULT_FINAL",))
+        self.assertEqual(len(g_dev.allowed_samples), 1314)
         self.assertEqual(len(g_val.allowed_samples), 439)
+        self.assertEqual(len(g_vf.allowed_samples), 439)
         self.assertEqual(len(g_dev.allowed_samples & g_val.allowed_samples), 0)
-        with self.assertRaises(PermissionError):
-            load_hmf_amplicon_split_guard(("VAULT_FINAL",))
+        self.assertEqual(len(g_dev.allowed_samples & g_vf.allowed_samples), 0)
+        self.assertEqual(len(g_val.allowed_samples & g_vf.allowed_samples), 0)
         self.assertFalse(g_dev.allow_sample("NONEXISTENT_SAMPLE_XYZ"))
 
         # Verify amplicon_to_canonical_cuts across L-R and L-L orientations (blunt + 4-bp MH)

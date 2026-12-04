@@ -175,6 +175,15 @@
 
 ---
 
+## Entry 011 — 2026-12-04 — v0.6.0-unseal — `AUDIT 4` Conditional Clearance (Steers `32–34`) & Entry 009 Erratum
+- **Audit Outcome (`docs/audit/AUDIT_LOG.md`, `AUDIT 4` at `edc1faf`):** Claude Fable **CONDITIONALLY CLEARED** `HMF VAULT_FINAL` unseal with **automatic clearance** (zero further audit pass required) upon satisfying Steers `32–34`:
+  - **Steer 32 `[BLOCKING]`:** Added explicit licensed-claim boundary and 5 non-licensed exclusions `(a)-(e)` to `docs/PREREG_OPTIONB_HMF_VAULT_FINAL.md` §6 before unsealing.
+  - **Entry 009 Erratum (per Steer 32 — Entry 009 left unedited):** Entry 009's phrase `"hallmark of fork-stalling template switching (MMBIR/FoSTeS)"` describing the `52 direct / 51 inverted` strand split is **withdrawn**: random sequence matches also occur ~50/50 across strands, decoy strand counts are not tested, and intra-amplicon sequence matching does not establish `MMBIR`/`FoSTeS` over `NHEJ`/`alt-EJ` fragment capture, `Polθ` trans-templating, or unresolved short templated-insertion segments. Similarly, `OB-P1` hits are **"non-local (> 100 bp)"** rather than uniformly "distant" (`23/103` `DEV` hits fall in `101 bp–1 kb`).
+  - **Steer 33 `(a)-(h)` `[WORDING]`:** Aligned `docs/PREREG_OPTIONB_HMF_VAULT_FINAL.md` verbatim with frozen code (`bg_sample` from `own_seqs[:2]` first `25 kb`, no `±1 Mb` fallback grid, lexicographic `MAX_AMP_BP` `5 Mb` truncation affecting `56.6%` of `DEV` junctions, `DEV` patient count `1,314`, manual §5.4 non-pass labels, 2-dp rounded `ratio >= 2.0`, skipping `HMF VAL_DEV` as director's choice, and `77.4%` winner's-curse shrinkage power sensitivity).
+  - **Steer 34 `(i)-(iv)`:** Unsealed `("hmf_amplicon", "VAULT_FINAL")` in `src/juncmech/splits.py` (only that one tuple) + matching `tests/test_core_invariants.py` update, with zero edits to `scripts/optionb_amplicon_mmbir_dev.py` or `splits/*`. Proceeding to byte-identical `DEV` rerun verification followed by single-shot `HMF VAULT_FINAL` execution.
+
+---
+
 *(Template for future entries)*
 ```markdown
 ## Entry NNN — YYYY-MM-DD — v0.X — Short Descriptive Title
