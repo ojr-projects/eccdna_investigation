@@ -297,52 +297,99 @@ def evaluate_family3_gate2b(split_tag: str) -> dict[str, object]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate pre-registered endpoints on a named split.")
     parser.add_argument("--split", default="DEV", choices=["DEV", "VAL_DEV", "VAULT_FINAL"])
+    parser.add_argument(
+        "--families",
+        default="1,2,3",
+        help="Comma-separated family indices to evaluate (e.g. '1,2' for VAULT_FINAL per AUDIT 2 Steer 23).",
+    )
     args = parser.parse_args()
     split_name = args.split
     split_tag = split_name.lower()
+    fams = {int(x.strip()) for x in args.families.split(",") if x.strip()}
 
-    f1 = evaluate_family1_gate1(split_tag)
-    f2 = evaluate_family2_gate2a(split_tag)
-    f3 = evaluate_family3_gate2b(split_tag)
-    overall_pass = bool(f1["family_pass"] and f2["family_pass"] and f3["family_pass"])
-
-    report = {
+    report: dict[str, object] = {
         "split": f"{split_name}_ONLY",
-        "overall_decision_rule": "Overall PASS iff all 3 families pass; if a subset passes, only passing families advance to VAULT_FINAL.",
-        "overall_pass": overall_pass,
-        "family_1_gate1": f1,
-        "family_2_gate2a": f2,
-        "family_3_gate2b": f3,
+        "families_evaluated": sorted(fams),
+        "overall_decision_rule": (
+            "Overall PASS iff all evaluated families pass; non-passing families are labelled "
+            "'contradicted' if primary point estimate <= 0 or 95% CI excludes DEV effect, else 'not replicated (inconclusive)'."
+        ),
     }
+
+    md = [f"# Pre-Registered Endpoint Evaluation — `{split_name}` Split (Families `{','.join(str(x) for x in sorted(fams))}`)", ""]
+    fam_passes: list[bool] = []
+
+    if 1 in fams:
+        f1 = evaluate_family1_gate1(split_tag)
+        report["family_1_gate1"] = f1
+        fam_passes.append(bool(f1["family_pass"]))
+    if 2 in fams:
+        f2 = evaluate_family2_gate2a(split_tag)
+        report["family_2_gate2a"] = f2
+        fam_passes.append(bool(f2["family_pass"]))
+    if 3 in fams:
+        f3 = evaluate_family3_gate2b(split_tag)
+        report["family_3_gate2b"] = f3
+        fam_passes.append(bool(f3["family_pass"]))
+
+    overall_pass = bool(fam_passes and all(fam_passes))
+    report["overall_pass"] = overall_pass
+
+    md.append(f"- **Overall Verdict:** `{'PASS (ALL EVALUATED FAMILIES)' if overall_pass else 'PARTIAL / FAIL'}`")
+    md.append("")
+
+    if 1 in fams:
+        f1 = report["family_1_gate1"]
+        p1_d = f1["endpoints"]["G1-P1"]
+        f1_lbl = "PASS" if f1["family_pass"] else ("CONTRADICTED" if float(p1_d["delta"]) <= 0 or float(p1_d["ci95"][1]) < 0.3661 else "NOT REPLICATED (INCONCLUSIVE)")
+        f1["interpretation_label"] = f1_lbl
+        md.extend([
+            f"## 1. {f1['family']} — `{f1_lbl}`",
+            f"- Multiplicity: {f1['multiplicity']}",
+            f"- Realised counts: `{f1['n_active']}` active vs `{f1['n_blocked']}` blocked",
+            f"- `G1-P1`: `AUROC = {p1_d['auroc_a']}` vs `exact-MH {p1_d['auroc_b']}` (`Δ = {p1_d['delta']}`, 95% CI `{p1_d['ci95']}`, `Holm p = {p1_d['holm_p']}`) -> `{'PASS' if p1_d['pass'] else 'FAIL'}`",
+            f"- `G1-P2`: `TINS` med active `{f1['endpoints']['G1-P2']['active_tins_med']}` vs blocked `{f1['endpoints']['G1-P2']['blocked_tins_med']}`, `POLQ_KO` med `{f1['endpoints']['G1-P2']['polq_ko_tins_med']}`, `Holm p = {f1['endpoints']['G1-P2']['holm_p']}` -> `{'PASS' if f1['endpoints']['G1-P2']['pass'] else 'FAIL'}`",
+            "",
+        ])
+
+    if 2 in fams:
+        f2 = report["family_2_gate2a"]
+        p1_d, p2_d = f2["endpoints"]["G2A-P1"], f2["endpoints"]["G2A-P2"]
+        f2_lbl = "PASS" if f2["family_pass"] else ("CONTRADICTED" if float(p2_d["delta"]) <= 0 or float(p1_d["delta"]) <= -0.01 else "NOT REPLICATED (INCONCLUSIVE)")
+        f2["interpretation_label"] = f2_lbl
+        sec = f2["secondary_diagnostics_unpenalized"]
+        md.extend([
+            f"## 2. {f2['family']} — `{f2_lbl}`",
+            f"- Multiplicity: {f2['multiplicity']}",
+            f"- `G2A-P1`: `tmej_activity` (`{p1_d['auroc_a']}`) vs `id6_count` (`{p1_d['auroc_b']}`), `Δ = {p1_d['delta']}`, 95% CI `{p1_d['ci95']}`, NI margin `-0.01`, `Holm p = {p1_d['holm_p']}` -> `{'PASS' if p1_d['pass'] else 'FAIL'}`",
+            f"- `G2A-P2`: `pi_bio_TMEJ` (`{p2_d['auroc_a']}`) vs `exact_mh2_frac_all` (`{p2_d['auroc_b']}`), `Δ = {p2_d['delta']}`, 95% CI `{p2_d['ci95']}`, `Holm p = {p2_d['holm_p']}` -> `{'PASS' if p2_d['pass'] else 'FAIL'}`",
+            f"- *Secondary unpenalized LRTs & `id6_frac` NI:* over `log1p(n_jxn_all)`: `chi2={sec['lrt_over_log1p_n_jxn_all']['lrt_chi2_df1']}, p={sec['lrt_over_log1p_n_jxn_all']['lrt_p']}`; over `log1p(n_jxn)+log1p(id6)`: `chi2={sec['lrt_over_log1p_n_jxn_plus_log1p_id6_count']['lrt_chi2_df1']}, p={sec['lrt_over_log1p_n_jxn_plus_log1p_id6_count']['lrt_p']}`; over `histology + log1p(id6)`: `chi2={sec['lrt_over_histology_plus_log1p_id6_count']['lrt_chi2_df1']}, p={sec['lrt_over_histology_plus_log1p_id6_count']['lrt_p']}`; `pi_bio_TMEJ` NI vs `id6_frac` (`-0.01`): `Δ={sec['pi_bio_TMEJ_noninferiority_vs_id6_frac_margin_001']['delta']}, p={sec['pi_bio_TMEJ_noninferiority_vs_id6_frac_margin_001']['p_one_sided']}`.",
+            "",
+        ])
+
+    if 3 in fams:
+        f3 = report["family_3_gate2b"]
+        dev_ref = {"G2B-P1": 0.0957, "G2B-P2": 0.0711, "G2B-P3": 0.0607}
+        for eid, ep in f3["endpoints"].items():
+            if not ep["pass"]:
+                if float(ep["cluster_diff"]) <= 0.0 or float(ep["cluster_diff_ci95"][1]) < dev_ref[eid]:
+                    ep["status_label"] = "CONTRADICTED"
+                else:
+                    ep["status_label"] = "NOT REPLICATED (INCONCLUSIVE)"
+        f3_lbl = "PASS" if f3["family_pass"] else ("CONTRADICTED" if f3["endpoints"]["G2B-P1"]["status_label"] == "CONTRADICTED" else "NOT REPLICATED (INCONCLUSIVE)")
+        f3["interpretation_label"] = f3_lbl
+        md.append(f"## 3. {f3['family']} — `{f3_lbl}`")
+        md.append(f"- Multiplicity: {f3['multiplicity']}")
+        for eid, ep in f3["endpoints"].items():
+            md.append(
+                f"- `{eid}` (`{ep['contrast_key']}`, `{ep['n_pts_a']}` vs `{ep['n_pts_b']}` disj pts): "
+                f"junction-weighted diff = `{ep['cluster_diff']:+.4f}` (95% CI `{ep['cluster_diff_ci95']}`, `BH q = {ep['bh_q_m3']}`); "
+                f"patient-weighted diff = `{ep['patient_weighted_mean_diff']:+.4f}` (`MWU p = {ep['patient_weighted_mwu_p']:.2e}`) -> `{ep['status_label']}`"
+            )
+        md.append("")
+
     out_json = OUT_DIR / f"prereg_eval_{split_tag}.json"
     out_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-
-    md = [
-        f"# Pre-Registered Endpoint Evaluation — `{split_name}` Split",
-        "",
-        f"- **Overall Verdict:** `{'PASS (ALL 3 FAMILIES)' if overall_pass else 'PARTIAL / FAIL'}`",
-        "",
-        f"## 1. {f1['family']} — `{'PASS' if f1['family_pass'] else 'FAIL'}`",
-        f"- Multiplicity: {f1['multiplicity']}",
-        f"- `G1-P1`: `AUROC = {f1['endpoints']['G1-P1']['auroc_a']}` vs `exact-MH {f1['endpoints']['G1-P1']['auroc_b']}` (`Δ = {f1['endpoints']['G1-P1']['delta']}`, 95% CI `{f1['endpoints']['G1-P1']['ci95']}`, `Holm p = {f1['endpoints']['G1-P1']['holm_p']}`) -> `{'PASS' if f1['endpoints']['G1-P1']['pass'] else 'FAIL'}`",
-        f"- `G1-P2`: `TINS` med active `{f1['endpoints']['G1-P2']['active_tins_med']}` vs blocked `{f1['endpoints']['G1-P2']['blocked_tins_med']}`, `POLQ_KO` med `{f1['endpoints']['G1-P2']['polq_ko_tins_med']}`, `Holm p = {f1['endpoints']['G1-P2']['holm_p']}` -> `{'PASS' if f1['endpoints']['G1-P2']['pass'] else 'FAIL'}`",
-        "",
-        f"## 2. {f2['family']} — `{'PASS' if f2['family_pass'] else 'FAIL'}`",
-        f"- Multiplicity: {f2['multiplicity']}",
-        f"- `G2A-P1`: `tmej_activity` (`{f2['endpoints']['G2A-P1']['auroc_a']}`) vs `id6_count` (`{f2['endpoints']['G2A-P1']['auroc_b']}`), `Δ = {f2['endpoints']['G2A-P1']['delta']}`, 95% CI `{f2['endpoints']['G2A-P1']['ci95']}`, NI margin `-0.01`, `Holm p = {f2['endpoints']['G2A-P1']['holm_p']}` -> `{'PASS' if f2['endpoints']['G2A-P1']['pass'] else 'FAIL'}`",
-        f"- `G2A-P2`: `pi_bio_TMEJ` (`{f2['endpoints']['G2A-P2']['auroc_a']}`) vs `exact_mh2_frac_all` (`{f2['endpoints']['G2A-P2']['auroc_b']}`), `Δ = {f2['endpoints']['G2A-P2']['delta']}`, 95% CI `{f2['endpoints']['G2A-P2']['ci95']}`, `Holm p = {f2['endpoints']['G2A-P2']['holm_p']}` -> `{'PASS' if f2['endpoints']['G2A-P2']['pass'] else 'FAIL'}`",
-        f"- *Secondary unpenalized LRTs (Steer 16):* over `log1p(n_jxn_all)`: `chi2={f2['secondary_diagnostics_unpenalized']['lrt_over_log1p_n_jxn_all']['lrt_chi2_df1']}, p={f2['secondary_diagnostics_unpenalized']['lrt_over_log1p_n_jxn_all']['lrt_p']}`; over `log1p(n_jxn)+log1p(id6)`: `chi2={f2['secondary_diagnostics_unpenalized']['lrt_over_log1p_n_jxn_plus_log1p_id6_count']['lrt_chi2_df1']}, p={f2['secondary_diagnostics_unpenalized']['lrt_over_log1p_n_jxn_plus_log1p_id6_count']['lrt_p']}`; over `histology + log1p(id6)`: `chi2={f2['secondary_diagnostics_unpenalized']['lrt_over_histology_plus_log1p_id6_count']['lrt_chi2_df1']}, p={f2['secondary_diagnostics_unpenalized']['lrt_over_histology_plus_log1p_id6_count']['lrt_p']}`.",
-        "",
-        f"## 3. {f3['family']} — `{'PASS' if f3['family_pass'] else 'FAIL'}`",
-        f"- Multiplicity: {f3['multiplicity']}",
-    ]
-    for eid, ep in f3["endpoints"].items():
-        md.append(
-            f"- `{eid}` (`{ep['contrast_key']}`, `{ep['n_pts_a']}` vs `{ep['n_pts_b']}` disj pts): "
-            f"junction-weighted diff = `{ep['cluster_diff']:+.4f}` (95% CI `{ep['cluster_diff_ci95']}`, `BH q = {ep['bh_q_m3']}`); "
-            f"patient-weighted diff = `{ep['patient_weighted_mean_diff']:+.4f}` (`MWU p = {ep['patient_weighted_mwu_p']:.2e}`) -> `{ep['status_label']}`"
-        )
-    md.append("")
     out_md = OUT_DIR / f"PREREG_EVAL_{split_name}.md"
     out_md.write_text("\n".join(md), encoding="utf-8", newline="\n")
     print(f"Done! Wrote {out_json} and {out_md}")

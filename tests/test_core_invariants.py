@@ -48,11 +48,13 @@ class TestSplitGuard(unittest.TestCase):
     def test_dev_guard_and_vault_seal(self) -> None:
         g = load_pcawg_split_guard(("DEV",))
         g_val = load_pcawg_split_guard(("VAL_DEV",))
+        g_vf = load_pcawg_split_guard(("VAULT_FINAL",))
         self.assertGreater(len(g.allowed_donors), 1000)
         self.assertGreater(len(g_val.allowed_donors), 400)
+        self.assertGreater(len(g_vf.allowed_donors), 400)
         self.assertEqual(len(g.allowed_donors & g_val.allowed_donors), 0)
-        with self.assertRaises(PermissionError):
-            load_pcawg_split_guard(("VAULT_FINAL",))
+        self.assertEqual(len(g.allowed_donors & g_vf.allowed_donors), 0)
+        self.assertEqual(len(g_val.allowed_donors & g_vf.allowed_donors), 0)
         # Ensure no VAL_DEV or VAULT_FINAL donor is allowed
         for did, sp in g.donor_to_split.items():
             if sp != "DEV":
@@ -249,11 +251,13 @@ class TestGate1AndMixture(unittest.TestCase):
     def test_gate1_split_guard_seal(self) -> None:
         g = load_gate1_split_guard(("DEV",))
         g_val = load_gate1_split_guard(("VAL_DEV",))
+        g_vf = load_gate1_split_guard(("VAULT_FINAL",))
         self.assertEqual(len(g.allowed_sample_keys), 91)
         self.assertEqual(len(g_val.allowed_sample_keys), 32)
+        self.assertEqual(len(g_vf.allowed_sample_keys), 30)
         self.assertEqual(len(g.allowed_sample_keys & g_val.allowed_sample_keys), 0)
-        with self.assertRaises(PermissionError):
-            load_gate1_split_guard(("VAULT_FINAL",))
+        self.assertEqual(len(g.allowed_sample_keys & g_vf.allowed_sample_keys), 0)
+        self.assertEqual(len(g_val.allowed_sample_keys & g_vf.allowed_sample_keys), 0)
         for sk, sp in g.sample_key_to_split.items():
             if sp != "DEV":
                 self.assertFalse(g.allow_sample_key(sk))

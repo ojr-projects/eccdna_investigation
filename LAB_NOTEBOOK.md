@@ -121,6 +121,16 @@
 
 ---
 
+## Entry 007 — 2026-12-04 — `AUDIT 2` Verification, Steer 26 Corrections & `AUDIT 3` (`VAULT_FINAL`) Pre-Unseal Setup
+- **AUDIT 2 Verdict (`docs/audit/AUDIT_LOG.md`):** Claude Fable verified `VAL_DEV` replication (`fc6ccfc`) as **VALID** (`Family 1 PASS`, `Family 2 PASS`, `Family 3 FAIL / G2B-P1 contradicted`) and granted **automatic `AUDIT 3` pre-unseal clearance** upon landing Steers `23–26`.
+- **Corrections to Entry 006 (`Steer 26`):**
+  - Gate 1 `VAL_DEV` had `32` held-out samples total, of which **`17` entered the pre-registered evaluation** after the frozen `LOW_APH & n_junctions >= 20` filter (`10` `POLQ`-active vs `7` `POLQ`-blocked; `Holm p = 0.040` for both `G1-P1` and `G1-P2`, reflecting modest within-batch replication rather than a strong independent-batch replication).
+  - Gate 2A `VAL_DEV` secondary diagnostics omitted from Entry 006: unpenalized LRT over `log1p(n_jxn_all) + log1p(id6_count)` was **`p = 0.4839`**, and `pi_bio_TMEJ` non-inferiority to `id6_frac` at `-0.01` margin **failed (`p = 0.137, Δ = -0.0035`)**.
+  - The Entry 006 note on `Heavily rearranged` `ecDNA` (`0.035–0.047` vs `0.201–0.236`) is strictly post-hoc exploratory and is NOT used to rescue Family 3.
+- **Director Decision (`Steer 24` — O.J.R. Option 1):** Implemented per-cohort sealing in `src/juncmech/splits.py` (`SEALED_COHORT_SPLITS = {("hmf_amplicon", "VAULT_FINAL")}`), keeping **`HMF VAULT_FINAL` (`439` patients) physically sealed** for future Option B `ecDNA` hypotheses while unsealing `Gate 1` & `PCAWG` `VAULT_FINAL` for `AUDIT 3` under `docs/PREREG_VAULT_FINAL.md` (`--families 1,2`).
+
+---
+
 *(Template for future entries)*
 ```markdown
 ## Entry NNN — YYYY-MM-DD — v0.X — Short Descriptive Title

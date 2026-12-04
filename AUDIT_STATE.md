@@ -1,18 +1,20 @@
 # Audit State & Mode Ledger (`AUDIT_STATE.md`) — `eccdna_investigation` (`juncmech`)
 
 > **Governance Mode:** Two-Speed `SANDBOX` → Builder-Submitted `CONFIRMATORY` (`AGENTS.md` §3 — Zero Mechanical `500-LOC` `AUDIT_DEBT` Halts).
-> **Last Updated:** 2026-12-04 (Frozen `VAL_DEV` replication executed on `v0.5.1` (`ce2cb2d`): **Family 1 (Gate 1) = `PASS`**, **Family 2 (Gate 2A) = `PASS`**, **Family 3 (Gate 2B) = `FAIL` (`G2B-P1` contradicted)**; submitted for `AUDIT 2` via `docs/audit/HANDOFF_AUDIT_2.md`. `VAULT_FINAL` remains physically sealed.)
+> **Last Updated:** 2026-12-04 (`AUDIT 2` **CLEARED**; O.J.R. recorded **Option 1** under Steer 24: keep `HMF VAULT_FINAL` physically sealed via per-cohort seal and execute `AUDIT 3` (`VAULT_FINAL`) on Families 1 & 2 under `docs/PREREG_VAULT_FINAL.md`.)
 
 ---
 
 ## Current Status
 - **Project:** `eccdna_investigation` (`juncmech`) — Probabilistic Per-Junction DNA Repair-Pathway Deconvolution (Pol$\theta$/TMEJ active-right-now readout + cancer `ecDNA` amplicon SVs + long-read `eccDNA` biogenesis)
-- **Active Governance Mode:** **`Mode B — CONFIRMATORY — AWAITING AUDIT (AUDIT 2 — VAL_DEV Replication)`**
-- **Frozen Candidate Commit (`v0.5.1` audited on `VAL_DEV`):** `ce2cb2d` (only `SEALED_SPLITS` in `src/juncmech/splits.py` changed to unseal `VAL_DEV` while keeping `VAULT_FINAL` sealed; `mixture.py`, `gapped_mh.py`, `tins.py` remain byte-identical to `86f215c`)
-- **Held-Out Vaults:** **`VAL_DEV` = SPENT (`AUDIT 2` submitted)** | **`VAULT_FINAL` = PHYSICALLY SEALED (UNTOUCHED: 516 PCAWG donors + 30 Gate 1 samples + 439 HMF AmpliconRepository patients)**
+- **Active Governance Mode:** **`Mode B — CONFIRMATORY — AUDIT 2 CLEARED → EXECUTING VAULT_FINAL CONFIRMATION (AUDIT 3, FAMILIES 1 & 2)`**
+- **Frozen Model Commit:** `ce2cb2d` (`mixture.py`, `gapped_mh.py`, `tins.py` byte-identical to `86f215c`; `gate1`/`gate2a` scripts unchanged since `ce2cb2d`)
+- **Held-Out Vaults (Per-Cohort Sealing, Steer 24):**
+  - `VAL_DEV` = SPENT & VERIFIED (`AUDIT 2` CLEARED)
+  - `Gate 1` (`30` samples) & `PCAWG` (`516` donors) `VAULT_FINAL` = CLEARED FOR SINGLE-SHOT `AUDIT 3` CONFIRMATION (O.J.R. Option 1)
+  - **`HMF AmpliconRepository` `VAULT_FINAL` (`439` patients) = PHYSICALLY SEALED & UNTOUCHED** (reserved for future Option B `ecDNA` work)
 - **Compute Target:** Local WSL2 (`<= 12T × 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch).
-- **Last Fresh Internal Code/Data Review:** `2026-12-04` (`ce2cb2d`; 21/21 unit tests passing confirming `VAULT_FINAL` seal)
-- **Open Claude Fable Steers:** `NONE` (`AUDIT 2` submitted)
+- **Open Claude Fable Steers:** `NONE` (Steers `23–26` resolved for automatic `AUDIT 3` pre-unseal clearance)
 
 ---
 
@@ -20,12 +22,12 @@
 
 | Milestone | Scope (`docs/SCIENTIFIC_BLUEPRINT.md` §5) | Status | Commit | Handoff / Artifact |
 |---|---|---|---|---|
-| **`Gate 0` (`SANDBOX`)** | 1-Hour Local Feasibility: per-tumor `INS >= 3 bp`, `TINS`, unique-map non-repeat, and binomially tested subclonal junction counts (`56.0`, `83% >= 15`) in open PCAWG (`DEV` only) | `PASSED (DEV)` | `1c31da2` | `results/gate0/GATE0_REPORT.md`, `results/coordinate_verification_pcawg.json`, `splits/SPLIT_PROTOCOL.md` |
-| **`Gate 1` (`SANDBOX`)** | Mechanistic Ground Truth: `svCapture` (Wilson et al. 2024) — sample-level ranking passed (in-sample `0.9325`, LOPO macro `0.8519`, clone-dedup `0.9643`); absolute `pi_TMEJ` collapse failed (`0.658` alt-EJ floor; `TINS` collapses to `0.000`) | `RANKING PASSED / COLLAPSE FAILED (DEV)` | `21d8b70` | `results/gate1/GATE1_REPORT.md`, `results/mixture_chance_null_dev.json`, `results/coordinate_verification_svcapture.json` |
-| **`Gate 2` (`SANDBOX` `DEV`)** | Open Pan-Cancer PCAWG (`DEV`) + `HMF AmpliconRepository` (`DEV`) | `CALIBRATED & PREREGISTERED (DEV)` | `ce2cb2d` | `results/gate2a/GATE2A_REPORT.md`, `results/gate2b/GATE2B_REPORT.md`, `docs/PREREG_VAL_DEV.md` |
-| **`AUDIT 1` (`CONFIRMATORY`)** | Builder self-submitted frozen `DEV` candidate deep audit by Claude Fable (Pass 3 cleared automatically upon landing text-only Steers `21–22`) | `CLEARED` | `ce2cb2d` | `docs/audit/HANDOFF_AUDIT_1_PASS3.md`, `results/PREREG_EVAL_DEV.md` |
-| **`AUDIT 2` (`CONFIRMATORY`)** | Frozen `VAL_DEV` replication verification by Claude Fable (**Family 1 PASS, Family 2 PASS, Family 3 FAIL / G2B-P1 contradicted**) | `AWAITING AUDIT` | `v0.5.2` (pending hash) | `docs/audit/HANDOFF_AUDIT_2.md`, `results/PREREG_EVAL_VAL_DEV.md` |
-| **`AUDIT 3` (`CONFIRMATORY`)** | Single-shot `VAULT_FINAL` confirmation (passing families only) + Sense & Equation audit | `LOCKED` | — | — |
+| **`Gate 0` (`SANDBOX`)** | 1-Hour Local Feasibility (`PCAWG DEV`) | `PASSED (DEV)` | `1c31da2` | `results/gate0/GATE0_REPORT.md` |
+| **`Gate 1` (`SANDBOX`)** | Mechanistic Ground Truth (`svCapture DEV`) | `RANKING PASSED / COLLAPSE FAILED (DEV)` | `21d8b70` | `results/gate1/GATE1_REPORT.md` |
+| **`Gate 2` (`SANDBOX` `DEV`)** | Open Pan-Cancer PCAWG (`DEV`) + HMF `AmpliconRepository` (`DEV`) | `CALIBRATED & PREREGISTERED (DEV)` | `ce2cb2d` | `results/gate2a/GATE2A_REPORT.md`, `results/gate2b/GATE2B_REPORT.md` |
+| **`AUDIT 1` (`CONFIRMATORY`)** | Frozen `DEV` candidate deep audit by Claude Fable | `CLEARED` | `ce2cb2d` | `docs/audit/HANDOFF_AUDIT_1_PASS3.md`, `results/PREREG_EVAL_DEV.md` |
+| **`AUDIT 2` (`CONFIRMATORY`)** | Frozen `VAL_DEV` replication verification (`Family 1 PASS, Family 2 PASS, Family 3 FAIL / retired`) | `CLEARED` | `fc6ccfc` | `docs/audit/HANDOFF_AUDIT_2.md`, `results/PREREG_EVAL_VAL_DEV.md` |
+| **`AUDIT 3` (`CONFIRMATORY`)** | Single-shot `VAULT_FINAL` confirmation on **Families 1 & 2** (`HMF VAULT_FINAL` kept sealed) + Sense & Equation audit | `IN_PROGRESS` | — | `docs/PREREG_VAULT_FINAL.md` |
 
 ---
 

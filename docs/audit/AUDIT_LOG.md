@@ -500,3 +500,156 @@ That is inference with approximations, but the order of magnitude is clear. A FA
   - DEV result files only. The evaluator was imported and run in memory, so nothing was written to the repo.
   - No VAL_DEV or VAULT_FINAL rows. No pipeline code edited.
 - **Inference:** the steer 21 power figures rest on a normal approximation, SEs scaled by patient-count ratio, independence between endpoints (P1 and P3 share ecDNA deletion-like patients, so in reality they are positively correlated), and a 75% winner's-curse scenario.
+
+
+---
+
+## AUDIT 2 — VAL_DEV Replication Verification — 2026-12-04
+
+- **Commits audited:**
+  - `ce2cb2d` (v0.5.1): the AUDIT 1 automatic-clearance commit.
+  - `fc6ccfc` (v0.5.2): the VAL_DEV run and AUDIT 2 handoff.
+- **Auditor:** Claude Fable, read-only, no helper agents. Every ✔ was recomputed by the auditor.
+
+### Verdict
+**The VAL_DEV replication is VERIFIED VALID, and the reported outcome is correct:**
+- Family 1 PASS.
+- Family 2 PASS.
+- Family 3 FAIL:
+  - G2B-P1 is contradicted.
+  - G2B-P2 and P3 are not replicated (inconclusive at the low pre-registered power).
+
+**Proceeding to VAULT_FINAL (AUDIT 3) on Families 1 and 2 is CLEARED in principle, but VAULT_FINAL must not be unsealed until steers 23–25 land.** Run as-is, the frozen tooling would force spending, or crash on, the HMF VAULT_FINAL cohort for the retired Family 3, and it would unseal every cohort at once. The conditions for automatic clearance of that preparation commit are given under "AUDIT 3 pre-unseal clearance" below.
+
+### (1) `ce2cb2d` met every AUDIT 1 Pass 3 automatic-clearance condition ✔
+- **Files changed:**
+  - `docs/PREREG_VAL_DEV.md`
+  - Report-text strings only in `scripts/gate2a_pcawg_deconvolution.py` (line 791) and `scripts/gate2b_ecdna_deconvolution.py` (§2 heading)
+  - Regenerated `GATE2A_REPORT.md` and `GATE2B_REPORT.md` (one line each)
+  - `AUDIT_STATE.md`, `docs/audit/HANDOFF_AUDIT_1_PASS3.md`
+  - `docs/audit/AUDIT_LOG.md`. This file is not on the whitelist, but its diff is 0 removed lines, and the added text is byte-identical to the auditor's own Pass 3 entry. It is accepted.
+- **Unchanged:** no change to analysis logic, the evaluator, `src/` or `splits/`, and `results/prereg_eval_dev.json` is byte-identical.
+- **Steer 21:** per-family expected power plus a "not replicated (inconclusive) vs contradicted" interpretation rule, committed before unsealing.
+- **Steer 22:** the hard-coded significance sentence is removed.
+
+### (2) Nothing but the seal changed between `ce2cb2d` and the VAL_DEV run ✔
+- Over `ce2cb2d..fc6ccfc`:
+  - The diff of `scripts/` and `src/juncmech/{mixture,gapped_mh,tins,stats,coords,tracks}.py` is 0 lines.
+  - The core model has a 0-line diff since `86f215c`.
+  - The only code change is in `src/juncmech/splits.py`: `SEALED_SPLITS = frozenset({"VAULT_FINAL"})`.
+  - Tests were updated to assert that VAL_DEV loads, that VAL_DEV is disjoint from DEV (91/32 Gate 1 samples; 439 HMF patients), and that VAULT_FINAL still raises `PermissionError`.
+  - No DEV result file changed.
+- **Timing:** `ce2cb2d` was committed at 14:31:22 UTC, and the VAL_DEV outputs are timestamped 14:33–14:37. That is consistent with a single run on the cleared code.
+  - Inference: the auditor cannot prove that the working tree at run time equalled `ce2cb2d` plus the seal edit. The committed scripts are identical, and re-evaluation reproduces the outputs.
+
+### (3) VAULT_FINAL stayed sealed ✔
+- All 4 split SHA256s match the ledger.
+- None of the 2,178 VAULT_FINAL sample, donor, aliquot, specimen or patient IDs appears anywhere under `results/`.
+- The guard still raises on VAULT_FINAL for all three cohorts (in the tests).
+
+### Re-verification of the pre-registered evaluation ✔
+- **Reproduction:** importing `scripts/evaluate_prereg_val_dev.py` and running all three family evaluators in memory on the persisted VAL_DEV outputs reproduces every family block of `results/prereg_eval_val_dev.json`. Nothing was written to disk.
+- **Family 1 (10 active vs 7 blocked; HCT116 13, HF1 4):**
+  - Recomputed from `gate1_per_sample_val_dev.tsv`: AUROC `pi_bio_TMEJ` 0.9429 vs exact-MH 0.5857, and `tins_ge15_frac` one-sided MWU p = 0.0225.
+  - POLQ_KO `tins_ge15_frac` = [0, 0.0192, 0, 0], median 0.
+  - G1-P1 raw one-sided bootstrap p = 0.020; G1-P2 MWU p = 0.0225. Holm gives 0.040 for both, so both pass.
+  - Note: all 11 VAL_DEV projects also occur in DEV. This is within-batch technical replication only, as pre-registered.
+- **Family 2 (12 BRCA-biallelic vs 338):**
+  - Recomputed AUROCs: activity 0.9847, `id6_count` 0.9842, `pi_bio_TMEJ` 0.979, exact-MH fraction 0.8918.
+  - G2A-P1 (non-inferiority, margin −0.01) p = 0.0015; G2A-P2 Holm p = 0.0010. Both pass.
+  - Secondary diagnostics confirm the DEV pivot on VAL_DEV:
+    - LRT over burden + ID6: p = 0.48.
+    - LRT over histology + ID6: p = 0.31.
+    - `pi_bio_TMEJ` non-inferiority to `id6_frac` fails: p = 0.137, Δ = −0.0035.
+- **Family 3:**
+
+  | Endpoint | Estimate | 95% CI | BH q | Patient-weighted | Pre-registered label |
+  |---|---:|---|---:|---|---|
+  | G2B-P1 | −0.0126 | [−0.071, 0.048] | 1.0 | +0.008, p = 0.67 | Contradicted: estimate ≤ 0, and the CI excludes DEV's +0.0957 ✔ |
+  | G2B-P2 | +0.0335 | [−0.019, 0.086] | 0.34 | | Inconclusive: the CI contains DEV's +0.0711 ✔ |
+  | G2B-P3 | +0.0428 | [−0.006, 0.094] | 0.23 | Concordant, p = 0.011 | Inconclusive: the CI contains DEV's +0.0607 ✔ |
+
+  - The Family 3 rule fails because G2B-P1 fails. The "contradicted" and "inconclusive" labels are applied by hand from the pre-registered mechanical rule; the evaluator emits only FAIL. The auditor confirms each label.
+- **Overall:** PARTIAL PASS. Per the decision rule, Families 1 and 2 advance and Family 3 is retired ✔.
+
+### What the passing families support (claim discipline for AUDIT 3)
+- **Family 1:**
+  - Within-batch technical replication that `pi_bio_TMEJ` ranks POLQ-active above POLQ-blocked svCapture samples better than exact-MH.
+  - TINS collapses in POLQ-blocked samples.
+  - This is not batch or cell-line generalisation, and the absolute collapse of `pi_bio_TMEJ` toward zero still fails.
+- **Family 2:**
+  - Junction-based TMEJ activity matches the ID6 count (non-inferior within 0.01 AUROC) and beats the one-line exact-MH fraction.
+  - On both DEV and VAL_DEV it adds no demonstrated information beyond ID6.
+  - No claim of mechanistic superiority over ID6 is licensed.
+
+### AUDIT 2 Steers
+
+**23. [BLOCKING — before VAULT_FINAL unseal] Scope the evaluator and the plan to Families 1 and 2.**
+- `scripts/evaluate_prereg_val_dev.py --split VAULT_FINAL` unconditionally calls `evaluate_family3_gate2b`, which reads `gate2b_summary_vault_final.json`.
+- Running AUDIT 3 as frozen would therefore either crash or require running `gate2b` on HMF VAULT_FINAL for a retired family, spending that cohort's only clean held-out test.
+- `overall_pass` would also still require Family 3.
+- **Fix:**
+  - Commit `docs/PREREG_VAULT_FINAL.md`. Freeze Families 1 and 2 with identical endpoints, thresholds, directions, B, seeds and Holm m = 2 per family.
+  - State the overall rule (F1 and F2), the claim language above, and the expected VAULT_FINAL arm counts and power. Gate 1 VAULT_FINAL has 30 samples; state its projects' overlap with DEV.
+  - Add a `--families 1,2` option (or equivalent) to the evaluator, and have it emit the contradicted/inconclusive label mechanically.
+  - List the exact commands. Gate 2B must not be among them.
+
+**24. [BLOCKING — before VAULT_FINAL unseal] Keep HMF VAULT_FINAL sealed by making the seal per cohort.**
+- `SEALED_SPLITS` is global, so removing `VAULT_FINAL` from it unseals PCAWG, Gate 1 and HMF together.
+- HMF VAULT_FINAL (439 patients) is now the only clean held-out set for any future Gate 2B hypothesis:
+  - HMF VAL_DEV is spent.
+  - It has also been looked at through the exploratory VAL_DEV tables, so a hypothesis inspired by it cannot be tested there.
+- **Fix:**
+  - Make sealing per cohort, for example `SEALED = {("hmf_amplicon", "VAULT_FINAL")}`, and keep HMF VAULT_FINAL sealed during AUDIT 3.
+  - Add tests asserting that HMF VAULT_FINAL still raises `PermissionError` while PCAWG and Gate 1 VAULT_FINAL load.
+  - If O.J.R. instead wants to keep the option of new PCAWG or Gate 1 hypotheses, the same reasoning applies: running AUDIT 3 spends those cohorts' final held-out sets.
+  - That is a director decision. Record it in `AUDIT_STATE.md` before unsealing.
+
+**25. [BLOCKING — before VAULT_FINAL unseal] Don't promote exploratory VAL_DEV findings into VAULT_FINAL primaries.**
+- The handoff says several exploratory VAL_DEV results "held cleanly": `Linear` SSA, FAN cNHEJ, BFB-foldback alt-EJ, and TINS calibration.
+- They were seen on VAL_DEV, so they are not replications. Pooled ecDNA-vs-Linear SSA was flagged as partly compositional in Pass 2.
+- **Fix:** if any is to be tested on VAULT_FINAL, pre-register it in `docs/PREREG_VAULT_FINAL.md` as a single-stage confirmatory test, explicitly labelled "selected after VAL_DEV". Otherwise report it as exploratory only.
+- None may be added after VAULT_FINAL is unsealed.
+
+**26. [WORDING] Correct the VAL_DEV report and the plan.**
+- The plan assumed about 18 POLQ-active Gate 1 samples. VAL_DEV had 10 (10 vs 7) after the frozen inclusion filters.
+  - Record the realised counts in `LAB_NOTEBOOK.md` and the AUDIT 3 plan.
+  - The Family 1 pass sits at Holm p = 0.040 on 17 within-batch samples. Report it as such, not as a strong replication.
+- `LAB_NOTEBOOK.md` Entry 006 is incomplete on two points; append a correction (Entry 007):
+  - It says Gate 1 used "32 held-out samples"; 17 entered the evaluation.
+  - Its Family 2 summary omits two VAL_DEV secondary diagnostics: the LRT over burden + ID6 (p = 0.48), and the failed `pi_bio_TMEJ` non-inferiority to `id6_frac` (p = 0.137).
+- The handoff's "why Family 3 failed" explanation is post hoc and exploratory, from the heavily-rearranged ecDNA MMBIR-like collapse (0.035–0.047 vs 0.20–0.24). It must not be used to re-specify or rescue Family 3 on VAULT_FINAL.
+
+### AUDIT 3 pre-unseal clearance (automatic, no further full pass)
+AUDIT 3 may unseal VAULT_FINAL, for the cohorts O.J.R. records under steer 24, at the first commit after `fc6ccfc` whose diff meets all of these conditions:
+- **(a) Scope of changes:** it touches only:
+  - `docs/PREREG_VAULT_FINAL.md` (new)
+  - the family-selection, label and output-naming logic in `scripts/evaluate_prereg_val_dev.py` (or a thin wrapper)
+  - the seal granularity in `src/juncmech/splits.py`, plus tests
+  - `LAB_NOTEBOOK.md`, `AUDIT_STATE.md` and handoff files.
+- **(b) Unchanged:** no change to `scripts/gate*.py`, the core and statistics modules (`mixture`, `gapped_mh`, `tins`, `stats`, `coords`, `tracks`), or the split TSVs.
+- **(c) Reproduction:** re-running the evaluator for Families 1 and 2 on `dev` and `val_dev` reproduces the existing family blocks byte-identically.
+- **(d) Tests:** all tests pass, including the per-cohort seal assertions.
+
+**Recommendation on the user's question:** proceed to AUDIT 3 on Families 1 and 2 once 23–26 land; there is no scientific need to delay it. Develop any new Gate 2B (ecDNA) hypothesis on DEV only, with HMF VAULT_FINAL kept sealed as its single clean test. The auditor's view: VAL_DEV HMF is no longer clean for that purpose.
+
+### AUDIT 2 scope
+- **Read by auditor (full):** `docs/audit/HANDOFF_AUDIT_2.md`, `LAB_NOTEBOOK.md` Entry 006, and the `AUDIT_STATE.md` status block (lines 8–16).
+- **Read by auditor (diffs, full):**
+  - `git diff 5736167 ce2cb2d` for `scripts/`, `docs/PREREG_VAL_DEV.md`, `results/`, and `docs/audit/AUDIT_LOG.md` (compared programmatically to the Pass 3 entry).
+  - `git diff ce2cb2d HEAD` for `src/` and `tests/`.
+- **Analysed programmatically (VAL_DEV outputs, read-only):** `results/prereg_eval_val_dev.json` (all blocks), `results/gate1/gate1_per_sample_val_dev.tsv`, `results/gate2a/gate2a_per_tumor_val_dev.tsv`, `results/gate2b/gate2b_summary_val_dev.json` (through the evaluator), and `results/gate1/gate1_per_sample_dev.tsv` (project overlap).
+- **Split files:** ID columns for the VAULT_FINAL leak scan, and SHA256s.
+- **Not read:**
+  - `CLAUDE.md` (charter already in context).
+  - `docs/PREREG_VAL_DEV.md` in full this pass (only its `ce2cb2d` diff; the rest was read in Pass 3).
+  - `results/PREREG_EVAL_VAL_DEV.md` (the JSON it is rendered from was verified instead).
+  - `results/gate{1,2a,2b}/GATE*_REPORT_VAL_DEV.md`, `results/gate1/gate1_summary_val_dev.json`, `results/gate2a/gate2a_summary_val_dev.json` beyond the evaluator's use, and `results/gate2b/gate2b_hmf_per_sample_class_val_dev.tsv`.
+  - All exploratory VAL_DEV tables cited in handoff §2. Those claims are unverified and treated as exploratory.
+- **Data touched:**
+  - DEV and VAL_DEV result files only.
+  - No VAULT_FINAL rows, and no raw cohort data (no tarball, MAF or RDS was opened).
+  - No pipeline code edited. Nothing written to the repo except this log entry.
+- **Inference:**
+  - Run-time working-tree equivalence, from timestamps and reproduction.
+  - That HMF VAL_DEV is contaminated for new hypotheses, since it was exposed through exploratory tables.

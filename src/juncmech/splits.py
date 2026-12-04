@@ -25,7 +25,20 @@ GATE1_PROTOCOL_MD = SPLITS_DIR / "GATE1_SPLIT_PROTOCOL.md"
 HMF_AMP_MANIFEST = SPLITS_DIR / "hmf_amplicon_splits.tsv"
 GATE2B_PROTOCOL_MD = SPLITS_DIR / "GATE2B_SPLIT_PROTOCOL.md"
 
-SEALED_SPLITS = frozenset({"VAULT_FINAL"})  # VAL_DEV unsealed after AUDIT 1 clearance (ce2cb2d); VAULT_FINAL remains sealed
+SEALED_COHORT_SPLITS = frozenset(
+    {
+        ("hmf_amplicon", "VAULT_FINAL"),  # Kept physically sealed per AUDIT 2 Steer 24 & O.J.R. Option 1
+    }
+)
+
+
+def _check_cohort_seal(cohort: str, allowed: frozenset[str], allow_sealed_vault: bool) -> None:
+    blocked = sorted(s for s in allowed if (cohort, s) in SEALED_COHORT_SPLITS)
+    if blocked and not allow_sealed_vault:
+        raise PermissionError(
+            f"Refusing to open sealed {cohort} vault split(s) {blocked} "
+            "without explicit allow_sealed_vault=True."
+        )
 
 
 def _sha256_file(path: Path) -> str:
@@ -73,11 +86,7 @@ def load_pcawg_split_guard(
     allowed = frozenset(allowed_splits)
     if not allowed:
         raise ValueError("allowed_splits must be non-empty")
-    if (allowed & SEALED_SPLITS) and not allow_sealed_vault:
-        raise PermissionError(
-            f"Refusing to open sealed vault split(s) {sorted(allowed & SEALED_SPLITS)} "
-            "without explicit allow_sealed_vault=True (forbidden during SANDBOX)."
-        )
+    _check_cohort_seal("pcawg", allowed, allow_sealed_vault)
 
     if verify_sha256:
         expected = _parse_protocol_hashes(PROTOCOL_MD)
@@ -149,11 +158,7 @@ def load_gate1_split_guard(
     allowed = frozenset(allowed_splits)
     if not allowed:
         raise ValueError("allowed_splits must be non-empty")
-    if (allowed & SEALED_SPLITS) and not allow_sealed_vault:
-        raise PermissionError(
-            f"Refusing to open sealed Gate 1 vault split(s) {sorted(allowed & SEALED_SPLITS)} "
-            "without explicit allow_sealed_vault=True (forbidden during SANDBOX)."
-        )
+    _check_cohort_seal("gate1", allowed, allow_sealed_vault)
 
     if verify_sha256:
         expected = _parse_protocol_hashes(GATE1_PROTOCOL_MD)
@@ -207,11 +212,7 @@ def load_hmf_amplicon_split_guard(
     allowed = frozenset(allowed_splits)
     if not allowed:
         raise ValueError("allowed_splits must be non-empty")
-    if (allowed & SEALED_SPLITS) and not allow_sealed_vault:
-        raise PermissionError(
-            f"Refusing to open sealed HMF Amplicon vault split(s) {sorted(allowed & SEALED_SPLITS)} "
-            "without explicit allow_sealed_vault=True (forbidden during SANDBOX)."
-        )
+    _check_cohort_seal("hmf_amplicon", allowed, allow_sealed_vault)
     if verify_sha256:
         expected = _parse_protocol_hashes(GATE2B_PROTOCOL_MD)
         rel = "splits/hmf_amplicon_splits.tsv"
