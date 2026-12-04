@@ -35,6 +35,7 @@ All score directions are **fixed from `DEV`**; no sign-flipping is permitted on 
 - **Primary Endpoints (`m = 2`, exact Holm-Bonferroni at FWER `α = 0.05`, evaluated by `scripts/evaluate_prereg_val_dev.py`):**
   1. **`G2A-P1` (Non-inferiority vs `ID6` count, tightened margin `0.01`):** One-sided paired stratified bootstrap (`B = 2,000, seed = 42`) testing `H0: AUROC(tmej_activity_score) - AUROC(baseline_id6_count) <= -0.01`.
   2. **`G2A-P2` (Superiority vs 1-line exact-MH fraction only):** One-sided paired stratified bootstrap (`B = 2,000, seed = 42`) testing `H0: AUROC(pi_bio_TMEJ) - AUROC(baseline_del_mh2_frac_zero) <= 0`.
+- **Family 2 Expected Power (`Steer 21`):** With ~one-third of `DEV` positives expected on `VAL_DEV` (`~10` `BRCA_biallelic` vs `~344` no-HRR-driver donors), scaling `DEV` SEs (`~0.001` for `G2A-P1`, `~0.013` for `G2A-P2`) by `√3 ≈ 1.73` yields `> 99%` expected power for `G2A-P1` (NI margin `-0.01`) and `~99%` for `G2A-P2` (superiority vs exact-MH).
 - **Family 2 PASS Rule:** **BOTH** `G2A-P1` and `G2A-P2` pass Holm-adjusted `p < 0.05`.
 - **Secondary diagnostics (reported automatically, not primary pass gates):** Unpenalized logistic LRTs of `pi_bio_TMEJ` over `log1p(n_jxn_all)`, over `log1p(n_jxn_all) + log1p(id6_count)`, and over `histology + log1p(id6_count)`, plus non-inferiority of `pi_bio_TMEJ` vs `id6_frac` (`margin = -0.01`).
 - **Explicitly EXCLUDED from Gate 2A `VAL_DEV` primary endpoints:** Short-read MAF `Δ_TMEJ` (`B4`) and bulk RNA-seq `POLQ`/`MAD2L2`/`SHLD1`/`TP53BP1` (`B3`).
@@ -47,11 +48,12 @@ All score directions are **fixed from `DEV`**; no sign-flipping is permitted on 
   1. **`G2B-P1` (`ecDNA` vs `BFB` within `deletion-like` SVs — `MMBIR-like`, direction `+`):** `DEV` `+0.0957` (`boot p = 5.00e-4`, `patient MWU p = 2.31e-4`).
   2. **`G2B-P2` (`ecDNA` vs `BFB` within `inversion` SVs — `MMBIR-like`, direction `+`):** `DEV` `+0.0711` (`boot p = 3.00e-3`, `patient MWU p = 1.57e-2`).
   3. **`G2B-P3` (`ecDNA` vs `Linear` within `deletion-like` SVs — `MMBIR-like`, direction `+`):** `DEV` `+0.0607` (`boot p = 1.00e-3`, `patient MWU p = 2.38e-2`).
+- **Family 3 Expected Power (`Steer 21`):** Scaling `DEV` SEs by `√(1,314 / 439) ≈ 1.73` for `VAL_DEV` yields expected `z`: `G2B-P1 ≈ 3.1` (`~84%` power at `q < 0.05`), `G2B-P2 ≈ 1.7`, `G2B-P3 ≈ 2.0`. Under the joint `P1 + >= 2/3` gate, expected power is **`~0.54`** if `DEV` effects are exact and **`~0.24`** under 75% winner's-curse shrinkage; a Family 3 non-pass is therefore low-power inconclusive unless contradicted (rule below).
 - **Family 3 PASS Rule:** `G2B-P1` passes BH `q < 0.05` **AND** at least `2 / 3` Family 3 primaries pass BH `q < 0.05` in the pre-registered direction.
 
-### Overall `AUDIT 2` (`VAL_DEV`) Decision Rule (`Steer 15d`)
+### Overall `AUDIT 2` (`VAL_DEV`) Decision & Non-Pass Interpretation Rule (`Steers 15d & 21`)
 - **Overall PASS:** All 3 families (`Family 1`, `Family 2`, `Family 3`) pass their respective family-level rules.
-- **Partial PASS / Pivot:** If 1 or 2 families pass and another fails on `VAL_DEV`, ONLY the passing families advance to `VAULT_FINAL` (`AUDIT 3`) confirmatory claims; any failing family is logged honestly as falsified/pivoted and excluded from `VAULT_FINAL` primary claims.
+- **Partial PASS & Non-Pass Interpretation Rule (`Steer 21`):** Only passing families advance to `VAULT_FINAL` (`AUDIT 3`) confirmatory claims. Any family that fails on `VAL_DEV` is reported as **`not replicated (inconclusive at expected power X)`** unless its primary point estimate is `<= 0` (wrong direction) or its 95% CI excludes the `DEV` effect, in which case it is reported as **`contradicted`**.
 
 ---
 

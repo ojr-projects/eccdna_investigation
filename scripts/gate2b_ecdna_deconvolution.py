@@ -579,7 +579,7 @@ def main() -> None:
     md.extend(
         [
             "",
-            "## 2. Patient-Clustered Zero-Shrinkage Contrasts (Disjoint Patients + `n`-Matched Sensitivity + Paired Check)",
+            "## 2. Fixed-Uniform-Prior Patient-Clustered Contrasts (Exploratory; BH Over 16 Class × Pathway Contrasts + `n`-Matched Sensitivity + Paired Check)",
             "",
             "| Contrast | N disj pts (`paired>=5`) | `alt-EJ/TMEJ` diff (Pt Boot `q` / `n[11-25] p`) | `cNHEJ` diff (Pt Boot `q`) | `MMBIR-like` diff (Pt Boot `q` / `n[11-25] p`) | `SSA` diff (Pt Boot `q` / `n[11-25] p`) |",
             "|---|---|---|---|---|---|",

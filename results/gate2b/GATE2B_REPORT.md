@@ -13,7 +13,7 @@
 | `Linear` | 861 (386) | **0.166** | **0.632** [0.607–0.658] | 0.159 | 0.043 | 0.010 | 13.4% | 44.2% | 11.8% | 2.80% | 1.08% | 0.6296 |
 | `FAN` | 11,230 (191) | **0.378** | **0.520** [0.513–0.527] | 0.031 | 0.072 | 0.007 | 21.3% | 37.2% | 11.6% | 2.99% | 1.65% | 0.6297 |
 
-## 2. Patient-Clustered Zero-Shrinkage Contrasts (Disjoint Patients + `n`-Matched Sensitivity + Paired Check)
+## 2. Fixed-Uniform-Prior Patient-Clustered Contrasts (Exploratory; BH Over 16 Class × Pathway Contrasts + `n`-Matched Sensitivity + Paired Check)
 
 | Contrast | N disj pts (`paired>=5`) | `alt-EJ/TMEJ` diff (Pt Boot `q` / `n[11-25] p`) | `cNHEJ` diff (Pt Boot `q`) | `MMBIR-like` diff (Pt Boot `q` / `n[11-25] p`) | `SSA` diff (Pt Boot `q` / `n[11-25] p`) |
 |---|---|---|---|---|---|

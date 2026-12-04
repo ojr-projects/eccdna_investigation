@@ -402,3 +402,101 @@ The MMBIR-like contrasts are the ones that hold up when SV type is controlled, a
   - That AmpliconArchitect's BFB call is driven by foldback architecture (from tool design, recalled).
   - The direct-standardisation estimate for SSA in steer 17 (from pooled EM tables, not the q-rate).
   - The binormal assumption in the MDE simulation.
+
+
+---
+
+## AUDIT 1 — Pass 3 — 2026-12-04 (scoped to Pass 2 steers 15–20)
+
+- **Commit audited:** `5736167` (v0.5). HEAD is `6cd333e`; the only changes after `5736167` are `AUDIT_STATE.md` and `docs/audit/HANDOFF_AUDIT_1_PASS3.md`.
+- **Auditor:** Claude Fable, read-only, no helper agents. Every ✔ was recomputed by the auditor on DEV artifacts.
+
+### Verdict: AUDIT 1 NOT CLEARED at `5736167`. It clears automatically once steers 21 and 22 land, with no further full pass.
+
+- Steers 15–20 are substantively resolved (✔ below).
+- Two text-only defects remain. They must be fixed before unsealing, because VAL_DEV is one-shot and the scripts are frozen at unseal:
+  - **Steer 21:** the pre-registration calls a failing family "falsified", but Family 3 is underpowered.
+  - **Steer 22:** the frozen `gate2a` script hard-codes a significance claim.
+- **AUDIT 1 is CLEARED at the first commit whose diff against `5736167` meets all of these conditions:**
+  - It touches only `docs/PREREG_VAL_DEV.md`, report-text strings in `scripts/gate2a_pcawg_deconvolution.py` and `scripts/gate2b_ecdna_deconvolution.py`, the regenerated DEV report `.md` files, `LAB_NOTEBOOK.md`, `AUDIT_STATE.md` and handoff files.
+  - It makes no change to analysis logic, `scripts/evaluate_prereg_val_dev.py`, `src/` or `splits/`.
+  - `results/prereg_eval_dev.json` is byte-identical.
+- O.J.R. or the auditor can verify that commit from its `git diff --stat` and the diff itself. The builder may then unseal VAL_DEV and run the 4 frozen commands.
+
+### Verified at `5736167`
+- **Core model unchanged ✔:** `git diff 86f215c 5736167 -- src/juncmech/{mixture,gapped_mh,tins}.py` is 0 lines.
+- **Tests and seals ✔:** 21/21 tests pass and the tree is clean. All 4 split TSV SHA256s still match the ledger. The v0.5 diff adds no data reads; the new evaluator reads only `results/` outputs for the named split.
+- **Steer 15 ✔ (`scripts/evaluate_prereg_val_dev.py`):**
+  - `holm_adjust` is a correct step-down with a monotonicity carry ✔. A synthetic check of [0.01, 0.04, 0.03] gives [0.03, 0.06, 0.06].
+  - Family 3 applies BH to exactly the m = 3 primaries.
+  - The one-sided bootstrap p uses the finite-sample (1 + #{Δ* ≤ margin})/(B + 1) form.
+  - In Family 3, the two-sided cluster p is used for the directional test, and a wrong sign is set to p = 1. That is conservative.
+  - G1-P2 is a one-sided MWU on `tins_ge15_frac` across all LOW_APH lines plus the POLQ_KO median check. On DEV that is 36 active vs 14 blocked.
+  - The family and overall decision rules and the discordance labels match the pre-registration.
+  - Input paths match what the frozen scripts write for VAL_DEV: `gate1_per_sample_val_dev.tsv`, `gate2a_per_tumor_val_dev.tsv` and `gate2b_summary_val_dev.json`.
+  - Re-running all three family evaluators in memory reproduces `results/prereg_eval_dev.json` exactly ✔.
+- **Steer 16 ✔:**
+  - The Gate 2A pivot is recorded in the pre-registration, Entry 005 and the evaluator.
+  - The evaluator's unpenalised LRTs reproduce the Pass 2 values ✔: burden only χ² = 45.587 (p = 1.46e-11); burden + ID6 χ² = 5.812 (p = 0.0159). Its histology + ID6 model gives p = 0.2467. That is consistent with the auditor's p = 0.17, which had a burden term added; both are null.
+  - Family 2 is now non-inferiority to `id6_count` at margin 0.01, plus superiority over exact-MH only. Both are honestly labelled.
+  - The residual report claim is covered by steer 22.
+- **Steer 17 ✔:**
+  - The pooled TMEJ contrast is demoted as compositional in the pre-registration and the Gate 2B scope note.
+  - Family 3 consists of three SV-type-controlled MMBIR-like contrasts, all concordant on DEV. Selecting them on DEV is legitimate before unsealing.
+- **Steers 18–20 ✔:**
+  - The chance-null value is corrected everywhere live (no stale "~0.06" or "0.05–0.06" in the pre-registration, reports, state file or handoff).
+  - The estimand is named, and the patient-weighted sensitivity is mandatory.
+  - The margin is 0.01, and the MDE statement is corrected. Entry 004 is left as a historical record, which is fine.
+
+### Pass 3 Steers
+
+**21. [BLOCKING] Family 3 is underpowered on VAL_DEV, yet the decision rule logs a failing family as "falsified".**
+
+Auditor estimate: take the DEV standard errors from the 95% CIs and scale them by √(1,314 / 439 HMF patients) ≈ 1.73.
+
+| Endpoint | Expected VAL_DEV z |
+|---|---:|
+| G2B-P1 | ≈ 3.1 |
+| G2B-P2 | ≈ 1.7 |
+| G2B-P3 | ≈ 2.0 |
+
+Simulating the Family 3 rule (P1 at q < 0.05 and ≥ 2/3 primaries passing) with independent normal estimates:
+- P(PASS) ≈ 0.54 if the DEV effects are exactly true.
+- P(PASS) ≈ 0.24 if the true effects are 75% of DEV, which is plausible given the effects were selected on DEV.
+
+That is inference with approximations, but the order of magnitude is clear. A FAIL is therefore weak evidence of absence, and "falsified" would misstate it.
+
+**Fix (pre-registration text only):**
+- Add a pre-registered expected-power line per family, at least for Family 3. Family 2 is optional, with about one-third of the DEV positives expected.
+- Replace "falsified" with a pre-registered rule. A family that fails is reported as "not replicated (inconclusive at expected power X)" unless its point estimate is ≤ 0, or its 95% CI excludes the DEV effect. Only then is it "contradicted".
+- Optionally restructure Family 3 so that G2B-P1 (expected power ≈ 0.84) is the sole gate, with P2 and P3 as secondary.
+- The builder chooses. The choice must be committed before unsealing.
+
+**22. [BLOCKING] The frozen `gate2a` script hard-codes a significance claim and a penalised LRT into its report.**
+- `scripts/gate2a_pcawg_deconvolution.py:791` always prints "Burden-adjusted `pi_bio_TMEJ` adds significant independent information above `log1p(n_jxn_all)`", whatever p the VAL_DEV run produces.
+- That p comes from the L2-penalised fit at lines 602–603.
+- `results/gate2a/GATE2A_REPORT.md:5` still carries the sentence. It was not edited in v0.5, even though steer 16 asked for the report wording to change.
+
+**Fix:**
+- Make the sentence conditional on the computed p, or delete it.
+- Point readers to the evaluator's unpenalised LRTs, including "value beyond ID6 within histology not established on DEV".
+- Regenerate only the DEV report text.
+- Optionally, in the same commit: retitle `GATE2B_REPORT.md` §2 from "Zero-Shrinkage Contrasts" to "fixed-uniform-prior … (exploratory; BH over 16 class × pathway contrasts)" in `scripts/gate2b_ecdna_deconvolution.py`'s report strings, so the pooled 16-test q-values are not mistaken for Family 3 primaries.
+
+### Pass 3 scope
+- **Read by auditor (full):**
+  - `docs/audit/HANDOFF_AUDIT_1_PASS3.md`, `docs/PREREG_VAL_DEV.md`, `scripts/evaluate_prereg_val_dev.py`, `results/PREREG_EVAL_DEV.md`
+  - `git diff 21d8b70 5736167` for `LAB_NOTEBOOK.md` (Entry 005, lines truncated at about 600 characters, so the tails were read separately), `scripts/gate1_polq_benchmark.py`, `scripts/gate2b_ecdna_deconvolution.py`, `results/gate1/GATE1_REPORT.md` and `results/gate2b/GATE2B_REPORT.md`
+- **Read by auditor (partial):**
+  - `AUDIT_STATE.md` (header and steer rows 15–20).
+  - `results/prereg_eval_dev.json` (compared programmatically, not read line by line).
+  - Grep only: `scripts/gate2a_pcawg_deconvolution.py` (lines 602–603 and 791), `results/gate2a/GATE2A_REPORT.md` (line 5), `results/gate2b/GATE2B_REPORT.md` (lines 4, 16, 62).
+  - The split TSVs: split-column counts only.
+- **Not read:**
+  - `CLAUDE.md` (in context from the charter).
+  - The `docs/audit/AUDIT_LOG.md` additions in the v0.5 diff (which are my own Pass 2 entry) and `docs/audit/HANDOFF_AUDIT_1_PASS2.md` (read in Pass 2).
+  - Everything outside steers 15–20: core modules (only diffed), `tests/` (executed, 21/21), and every other script and result.
+- **Data touched:**
+  - DEV result files only. The evaluator was imported and run in memory, so nothing was written to the repo.
+  - No VAL_DEV or VAULT_FINAL rows. No pipeline code edited.
+- **Inference:** the steer 21 power figures rest on a normal approximation, SEs scaled by patient-count ratio, independence between endpoints (P1 and P3 share ecDNA deletion-like patients, so in reality they are positively correlated), and a 75% winner's-curse scenario.

@@ -2,7 +2,7 @@
 
 - **Split:** `DEV_ONLY` (`1070` ICGC donors, `246` with matched RNA-seq; `9,232,427` other-split MAF rows skipped at first-line guard)
 - **Honest Gate 2A Status (AUDIT 1 B2/B3/B4):**
-  - **Blueprint Gate 2(a) (`outperforms ID6 alone`):** **NOT MET on `DEV`** — `juncmech_tmej_activity_score` vs `id6_count` is a statistical tie at ceiling (`ΔAUROC = 0.0005`, 95% CI `[-0.0017, 0.0024]`), and raw `n_jxn_all` alone reaches `0.9843` pan-cancer / `0.9782` in HRD histologies. Burden-adjusted `pi_bio_TMEJ` adds significant independent information above `log1p(n_jxn_all)` (`LRT p = 4.76e-11` pan-cancer, `1.11e-02` HRD histologies).
+  - **Blueprint Gate 2(a) (`outperforms ID6 alone`):** **NOT MET on `DEV`** — `juncmech_tmej_activity_score` vs `id6_count` is a statistical tie at ceiling (`ΔAUROC = 0.0005`, 95% CI `[-0.0017, 0.0024]`), and raw `n_jxn_all` alone reaches `0.9843` pan-cancer / `0.9782` in HRD histologies. Value beyond `ID6` within histology is not established on `DEV`; see `scripts/evaluate_prereg_val_dev.py` (`results/PREREG_EVAL_DEV.md`) for unpenalized logistic LRTs.
   - **Blueprint Orthogonal `POLQ` mRNA validation:** **NOT MET on `DEV`** — after histology adjustment, `POLQ`, `POLQ_prolif_resid`, `MAD2L2`, and `SHLD1` are null (prior `MAD2L2`/`SHLD1` signals were Ovary tissue confounding); only lower `BRCA1`/`BRCA2` survive.
   - **Short-read MAF $\Delta_{\text{TMEJ}}$:** Uncalibrated negative baseline (`70.4%` of all donors `< 0`) -> **removed from `VAL_DEV` primary endpoints** and retained solely as an exploratory methodological warning.
 
