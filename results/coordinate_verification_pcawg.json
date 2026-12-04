@@ -1,0 +1,112 @@
+{
+  "split": "DEV_ONLY",
+  "maf_verification": {
+    "dev_rows_scanned": 500000,
+    "non_dev_rows_skipped": 194510,
+    "vtype_counts_in_scan": {
+      "SNP": 475894,
+      "DNP": 3994,
+      "TNP": 38,
+      "DEL": 12420,
+      "INS": 7653,
+      "ONP": 1
+    },
+    "per_vtype_verification": {
+      "SNP": {
+        "checked": 5000,
+        "span_eq_len_ref": 5000,
+        "ref_exact_match": 5000,
+        "ctx_exact_match": 5000
+      },
+      "DNP": {
+        "checked": 3994,
+        "span_eq_len_ref": 3994,
+        "ref_exact_match": 3994,
+        "ctx_exact_match": 3994
+      },
+      "DEL": {
+        "checked": 5000,
+        "span_eq_len_ref": 5000,
+        "ref_exact_match": 5000,
+        "ctx_exact_match": 5000
+      },
+      "INS": {
+        "checked": 5000,
+        "ref_is_dash": 5000,
+        "end_eq_start_plus_1": 5000,
+        "ctx_len_22": 5000
+      },
+      "TNP": {
+        "checked": 38,
+        "span_eq_len_ref": 38,
+        "ref_exact_match": 38,
+        "ctx_exact_match": 38
+      },
+      "ONP": {
+        "checked": 1,
+        "span_eq_len_ref": 1,
+        "ref_exact_match": 1,
+        "ctx_exact_match": 1
+      }
+    },
+    "ins_ref_context_convention": {
+      "centered_on_junction_after_start1": 5000
+    },
+    "del_shift_invariance": {
+      "non_blunt_checked": 4028,
+      "non_blunt_exact_invariant": 4028,
+      "blunt_checked": 972,
+      "blunt_confirmed_zero_shift": 972
+    }
+  },
+  "sv_bedpe_verification": {
+    "dev_aliquot_files": 1124,
+    "non_dev_files_skipped": 802,
+    "total_dev_svs": 106451,
+    "width1_distribution": {
+      "1": 106451
+    },
+    "width2_distribution": {
+      "1": 106451
+    },
+    "svclass_counts": {
+      "DEL": 30252,
+      "DUP": 26222,
+      "h2hINV": 13853,
+      "TRA": 22563,
+      "t2tINV": 13561
+    },
+    "strand_pair_by_class": {
+      "DEL": {
+        "+-": 30252
+      },
+      "DUP": {
+        "-+": 26222
+      },
+      "h2hINV": {
+        "++": 13853
+      },
+      "TRA": {
+        "+-": 5623,
+        "++": 5513,
+        "--": 5632,
+        "-+": 5795
+      },
+      "t2tINV": {
+        "--": 13561
+      }
+    },
+    "top_10_svmethod": {
+      "SNOWMAN_BRASS_dRANGER_DELLY": 43880,
+      "SNOWMAN_BRASS_DELLY": 14626,
+      "SNOWMAN_BRASS_dRANGER": 14568,
+      "SNOWMAN_BRASS": 10296,
+      "SNOWMAN_DELLY": 5898,
+      "SNOWMAN_dRANGER_DELLY": 4744,
+      "SNOWMAN_dRANGER": 3277,
+      "BRASS_dRANGER": 2632,
+      "BRASS_dRANGER_DELLY": 2575,
+      "BRASS_DELLY": 2204
+    }
+  }
+}

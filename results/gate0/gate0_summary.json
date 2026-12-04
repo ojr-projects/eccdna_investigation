@@ -1,0 +1,2316 @@
+{
+  "split": "DEV_ONLY",
+  "dev_donors_annotated": 1551,
+  "dev_donors_in_icgc_maf": 1070,
+  "maf_dev_vtype_counts": {
+    "SNP": 12885732,
+    "DNP": 143206,
+    "TNP": 1470,
+    "DEL": 350379,
+    "INS": 220991,
+    "ONP": 65
+  },
+  "non_dev_maf_rows_skipped": 9232427,
+  "del_ge5_filter_attrition": {
+    "del_ge5_all": 70701,
+    "del_ge5_s50": 68610,
+    "del_ge5_m50": 58001,
+    "del_ge5_m50_nonlc": 56148,
+    "del_ge5_strict_m50_nonrmsk": 32023,
+    "del_ge5_strict_nonrepunit": 31240
+  },
+  "strata_power": {
+    "ALL_DEV_MAF": {
+      "n_donors": 1070,
+      "del_ge5_all": {
+        "median": 27.5,
+        "iqr": [
+          10.0,
+          68.0
+        ],
+        "mean": 66.076,
+        "pct_ge_15": 67.6,
+        "pct_ge_30": 48.1
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 12.5,
+        "iqr": [
+          4.0,
+          29.0
+        ],
+        "mean": 29.196,
+        "pct_ge_15": 44.9,
+        "pct_ge_30": 24.7
+      },
+      "del_ge5_strict_mh2": {
+        "median": 5.0,
+        "iqr": [
+          2.0,
+          13.0
+        ],
+        "mean": 15.3,
+        "pct_ge_15": 22.1,
+        "pct_ge_30": 8.0
+      },
+      "del_ge12_strict": {
+        "median": 6.0,
+        "iqr": [
+          2.0,
+          15.0
+        ],
+        "mean": 16.864,
+        "pct_ge_15": 25.9,
+        "pct_ge_30": 11.9
+      },
+      "ins_ge3_strict": {
+        "median": 3.0,
+        "iqr": [
+          1.0,
+          7.0
+        ],
+        "mean": 5.234,
+        "pct_ge_15": 8.2,
+        "pct_ge_30": 1.2
+      },
+      "ins_ge5_strict": {
+        "median": 2.0,
+        "iqr": [
+          1.0,
+          4.0
+        ],
+        "mean": 3.215,
+        "pct_ge_15": 2.1,
+        "pct_ge_30": 0.1
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.094,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.048,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 2.0,
+        "iqr": [
+          0.0,
+          4.0
+        ],
+        "mean": 2.716,
+        "pct_ge_15": 1.1,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 15.0,
+        "iqr": [
+          5.0,
+          34.0
+        ],
+        "mean": 32.411,
+        "pct_ge_15": 51.2,
+        "pct_ge_30": 29.3
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 5.0,
+        "iqr": [
+          1.0,
+          11.0
+        ],
+        "mean": 10.166,
+        "pct_ge_15": 17.7,
+        "pct_ge_30": 6.1
+      },
+      "tmej_informative_sub_stat": {
+        "median": 3.0,
+        "iqr": [
+          1.0,
+          8.0
+        ],
+        "mean": 7.561,
+        "pct_ge_15": 11.9,
+        "pct_ge_30": 3.8
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 3.0,
+        "iqr": [
+          1.0,
+          9.0
+        ],
+        "mean": 8.714,
+        "pct_ge_15": 13.6,
+        "pct_ge_30": 5.3
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 2.0,
+        "iqr": [
+          0.0,
+          6.0
+        ],
+        "mean": 6.365,
+        "pct_ge_15": 8.3,
+        "pct_ge_30": 3.2
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 1.0,
+        "iqr": [
+          0.0,
+          4.0
+        ],
+        "mean": 4.593,
+        "pct_ge_15": 5.2,
+        "pct_ge_30": 2.5
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 51.268,
+        "iqr": [
+          0.004,
+          147.441
+        ],
+        "mean": 122.145,
+        "pct_ge_15": 66.9,
+        "pct_ge_30": 59.4
+      },
+      "cov_tumour": {
+        "median": 42.977,
+        "iqr": [
+          33.859,
+          57.995
+        ],
+        "mean": 46.833,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 90.7
+      },
+      "nrpcc": {
+        "median": 12.674,
+        "iqr": [
+          8.71,
+          16.511
+        ],
+        "mean": 13.417,
+        "pct_ge_15": 34.1,
+        "pct_ge_30": 2.8
+      }
+    },
+    "BRCA_driver": {
+      "n_donors": 36,
+      "del_ge5_all": {
+        "median": 402.0,
+        "iqr": [
+          232.75,
+          641.25
+        ],
+        "mean": 451.056,
+        "pct_ge_15": 97.2,
+        "pct_ge_30": 94.4
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 165.0,
+        "iqr": [
+          108.5,
+          286.75
+        ],
+        "mean": 196.167,
+        "pct_ge_15": 91.7,
+        "pct_ge_30": 88.9
+      },
+      "del_ge5_strict_mh2": {
+        "median": 114.0,
+        "iqr": [
+          67.25,
+          190.25
+        ],
+        "mean": 135.417,
+        "pct_ge_15": 88.9,
+        "pct_ge_30": 86.1
+      },
+      "del_ge12_strict": {
+        "median": 123.0,
+        "iqr": [
+          74.75,
+          172.75
+        ],
+        "mean": 133.056,
+        "pct_ge_15": 91.7,
+        "pct_ge_30": 86.1
+      },
+      "ins_ge3_strict": {
+        "median": 6.0,
+        "iqr": [
+          4.0,
+          9.5
+        ],
+        "mean": 7.583,
+        "pct_ge_15": 13.9,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.75,
+          7.0
+        ],
+        "mean": 5.5,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          1.0
+        ],
+        "mean": 0.417,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.111,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.0,
+          6.25
+        ],
+        "mean": 4.611,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 169.0,
+        "iqr": [
+          112.0,
+          297.25
+        ],
+        "mean": 201.667,
+        "pct_ge_15": 94.4,
+        "pct_ge_30": 91.7
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 61.0,
+        "iqr": [
+          35.5,
+          91.0
+        ],
+        "mean": 70.194,
+        "pct_ge_15": 83.3,
+        "pct_ge_30": 83.3
+      },
+      "tmej_informative_sub_stat": {
+        "median": 41.5,
+        "iqr": [
+          10.5,
+          73.0
+        ],
+        "mean": 55.528,
+        "pct_ge_15": 72.2,
+        "pct_ge_30": 58.3
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 59.0,
+        "iqr": [
+          34.25,
+          86.75
+        ],
+        "mean": 67.806,
+        "pct_ge_15": 83.3,
+        "pct_ge_30": 80.6
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 40.0,
+        "iqr": [
+          9.75,
+          70.0
+        ],
+        "mean": 53.556,
+        "pct_ge_15": 72.2,
+        "pct_ge_30": 58.3
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 31.5,
+        "iqr": [
+          8.75,
+          59.0
+        ],
+        "mean": 42.139,
+        "pct_ge_15": 63.9,
+        "pct_ge_30": 52.8
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 224.52,
+        "iqr": [
+          25.396,
+          354.052
+        ],
+        "mean": 546.206,
+        "pct_ge_15": 75.0,
+        "pct_ge_30": 75.0
+      },
+      "cov_tumour": {
+        "median": 50.179,
+        "iqr": [
+          42.519,
+          58.606
+        ],
+        "mean": 50.422,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 94.4
+      },
+      "nrpcc": {
+        "median": 13.658,
+        "iqr": [
+          8.118,
+          18.776
+        ],
+        "mean": 14.195,
+        "pct_ge_15": 47.2,
+        "pct_ge_30": 2.8
+      }
+    },
+    "BRCA_biallelic": {
+      "n_donors": 29,
+      "del_ge5_all": {
+        "median": 423.0,
+        "iqr": [
+          303.0,
+          634.0
+        ],
+        "mean": 492.69,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 175.0,
+        "iqr": [
+          135.0,
+          286.0
+        ],
+        "mean": 214.552,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "del_ge5_strict_mh2": {
+        "median": 130.0,
+        "iqr": [
+          85.0,
+          187.0
+        ],
+        "mean": 147.552,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "del_ge12_strict": {
+        "median": 132.0,
+        "iqr": [
+          82.0,
+          181.0
+        ],
+        "mean": 148.103,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "ins_ge3_strict": {
+        "median": 6.0,
+        "iqr": [
+          4.0,
+          11.0
+        ],
+        "mean": 7.586,
+        "pct_ge_15": 13.8,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict": {
+        "median": 5.0,
+        "iqr": [
+          3.0,
+          7.0
+        ],
+        "mean": 5.793,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          1.0
+        ],
+        "mean": 0.379,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.103,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.0,
+          7.0
+        ],
+        "mean": 4.897,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 179.0,
+        "iqr": [
+          137.0,
+          297.0
+        ],
+        "mean": 220.345,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 67.0,
+        "iqr": [
+          47.0,
+          94.0
+        ],
+        "mean": 79.241,
+        "pct_ge_15": 96.6,
+        "pct_ge_30": 96.6
+      },
+      "tmej_informative_sub_stat": {
+        "median": 56.0,
+        "iqr": [
+          22.0,
+          88.0
+        ],
+        "mean": 62.448,
+        "pct_ge_15": 82.8,
+        "pct_ge_30": 65.5
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 63.0,
+        "iqr": [
+          44.0,
+          92.0
+        ],
+        "mean": 76.448,
+        "pct_ge_15": 96.6,
+        "pct_ge_30": 93.1
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 53.0,
+        "iqr": [
+          22.0,
+          85.0
+        ],
+        "mean": 60.103,
+        "pct_ge_15": 82.8,
+        "pct_ge_30": 65.5
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 35.0,
+        "iqr": [
+          13.0,
+          62.0
+        ],
+        "mean": 48.379,
+        "pct_ge_15": 72.4,
+        "pct_ge_30": 58.6
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 244.653,
+        "iqr": [
+          148.675,
+          342.034
+        ],
+        "mean": 288.586,
+        "pct_ge_15": 79.3,
+        "pct_ge_30": 79.3
+      },
+      "cov_tumour": {
+        "median": 49.846,
+        "iqr": [
+          43.827,
+          55.959
+        ],
+        "mean": 49.227,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 96.6
+      },
+      "nrpcc": {
+        "median": 13.93,
+        "iqr": [
+          8.304,
+          18.865
+        ],
+        "mean": 14.814,
+        "pct_ge_15": 48.3,
+        "pct_ge_30": 3.4
+      }
+    },
+    "ID6_high": {
+      "n_donors": 66,
+      "del_ge5_all": {
+        "median": 326.5,
+        "iqr": [
+          129.0,
+          502.25
+        ],
+        "mean": 376.697,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 143.5,
+        "iqr": [
+          59.5,
+          234.0
+        ],
+        "mean": 166.061,
+        "pct_ge_15": 98.5,
+        "pct_ge_30": 89.4
+      },
+      "del_ge5_strict_mh2": {
+        "median": 94.5,
+        "iqr": [
+          43.0,
+          157.25
+        ],
+        "mean": 113.318,
+        "pct_ge_15": 92.4,
+        "pct_ge_30": 78.8
+      },
+      "del_ge12_strict": {
+        "median": 96.5,
+        "iqr": [
+          34.75,
+          153.75
+        ],
+        "mean": 111.712,
+        "pct_ge_15": 89.4,
+        "pct_ge_30": 78.8
+      },
+      "ins_ge3_strict": {
+        "median": 5.0,
+        "iqr": [
+          3.0,
+          8.0
+        ],
+        "mean": 6.985,
+        "pct_ge_15": 10.6,
+        "pct_ge_30": 3.0
+      },
+      "ins_ge5_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.0,
+          6.75
+        ],
+        "mean": 4.955,
+        "pct_ge_15": 3.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.364,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.106,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 3.0,
+        "iqr": [
+          2.0,
+          5.0
+        ],
+        "mean": 4.167,
+        "pct_ge_15": 1.5,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 146.5,
+        "iqr": [
+          62.75,
+          240.0
+        ],
+        "mean": 171.015,
+        "pct_ge_15": 98.5,
+        "pct_ge_30": 92.4
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 43.0,
+        "iqr": [
+          16.5,
+          72.0
+        ],
+        "mean": 56.788,
+        "pct_ge_15": 78.8,
+        "pct_ge_30": 65.2
+      },
+      "tmej_informative_sub_stat": {
+        "median": 22.0,
+        "iqr": [
+          7.0,
+          62.0
+        ],
+        "mean": 42.333,
+        "pct_ge_15": 62.1,
+        "pct_ge_30": 43.9
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 39.0,
+        "iqr": [
+          15.0,
+          70.0
+        ],
+        "mean": 54.485,
+        "pct_ge_15": 75.8,
+        "pct_ge_30": 63.6
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 22.0,
+        "iqr": [
+          6.0,
+          60.0
+        ],
+        "mean": 40.439,
+        "pct_ge_15": 59.1,
+        "pct_ge_30": 40.9
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 14.0,
+        "iqr": [
+          4.25,
+          50.0
+        ],
+        "mean": 31.53,
+        "pct_ge_15": 50.0,
+        "pct_ge_30": 34.8
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 183.394,
+        "iqr": [
+          90.307,
+          301.843
+        ],
+        "mean": 240.015,
+        "pct_ge_15": 77.3,
+        "pct_ge_30": 77.3
+      },
+      "cov_tumour": {
+        "median": 49.963,
+        "iqr": [
+          44.176,
+          55.484
+        ],
+        "mean": 49.446,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 95.5
+      },
+      "nrpcc": {
+        "median": 11.513,
+        "iqr": [
+          8.518,
+          16.922
+        ],
+        "mean": 13.0,
+        "pct_ge_15": 30.3,
+        "pct_ge_30": 1.5
+      }
+    },
+    "SBS3_high": {
+      "n_donors": 133,
+      "del_ge5_all": {
+        "median": 54.0,
+        "iqr": [
+          24.0,
+          303.0
+        ],
+        "mean": 200.985,
+        "pct_ge_15": 91.0,
+        "pct_ge_30": 66.9
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 25.0,
+        "iqr": [
+          12.0,
+          135.0
+        ],
+        "mean": 88.06,
+        "pct_ge_15": 66.2,
+        "pct_ge_30": 47.4
+      },
+      "del_ge5_strict_mh2": {
+        "median": 14.0,
+        "iqr": [
+          6.0,
+          82.0
+        ],
+        "mean": 58.511,
+        "pct_ge_15": 48.9,
+        "pct_ge_30": 37.6
+      },
+      "del_ge12_strict": {
+        "median": 13.0,
+        "iqr": [
+          6.0,
+          90.0
+        ],
+        "mean": 57.451,
+        "pct_ge_15": 47.4,
+        "pct_ge_30": 37.6
+      },
+      "ins_ge3_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.0,
+          8.0
+        ],
+        "mean": 5.639,
+        "pct_ge_15": 7.5,
+        "pct_ge_30": 0.8
+      },
+      "ins_ge5_strict": {
+        "median": 3.0,
+        "iqr": [
+          1.0,
+          5.0
+        ],
+        "mean": 3.602,
+        "pct_ge_15": 0.8,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.195,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.053,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 2.0,
+        "iqr": [
+          1.0,
+          4.0
+        ],
+        "mean": 3.06,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 30.0,
+        "iqr": [
+          14.0,
+          137.0
+        ],
+        "mean": 91.662,
+        "pct_ge_15": 73.7,
+        "pct_ge_30": 51.1
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 10.0,
+        "iqr": [
+          4.0,
+          36.0
+        ],
+        "mean": 30.083,
+        "pct_ge_15": 39.8,
+        "pct_ge_30": 29.3
+      },
+      "tmej_informative_sub_stat": {
+        "median": 6.0,
+        "iqr": [
+          2.0,
+          20.0
+        ],
+        "mean": 22.519,
+        "pct_ge_15": 29.3,
+        "pct_ge_30": 20.3
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 7.0,
+        "iqr": [
+          3.0,
+          35.0
+        ],
+        "mean": 28.383,
+        "pct_ge_15": 38.3,
+        "pct_ge_30": 28.6
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 4.0,
+        "iqr": [
+          1.0,
+          19.0
+        ],
+        "mean": 21.098,
+        "pct_ge_15": 27.8,
+        "pct_ge_30": 19.5
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 3.0,
+        "iqr": [
+          1.0,
+          12.0
+        ],
+        "mean": 16.15,
+        "pct_ge_15": 23.3,
+        "pct_ge_30": 17.3
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 106.928,
+        "iqr": [
+          40.474,
+          245.496
+        ],
+        "mean": 253.164,
+        "pct_ge_15": 82.0,
+        "pct_ge_30": 79.7
+      },
+      "cov_tumour": {
+        "median": 51.71,
+        "iqr": [
+          44.493,
+          62.434
+        ],
+        "mean": 53.109,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 97.7
+      },
+      "nrpcc": {
+        "median": 13.036,
+        "iqr": [
+          9.978,
+          19.346
+        ],
+        "mean": 15.288,
+        "pct_ge_15": 41.4,
+        "pct_ge_30": 6.0
+      }
+    },
+    "HRD_any": {
+      "n_donors": 72,
+      "del_ge5_all": {
+        "median": 304.0,
+        "iqr": [
+          94.25,
+          480.75
+        ],
+        "mean": 362.208,
+        "pct_ge_15": 98.6,
+        "pct_ge_30": 97.2
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 138.0,
+        "iqr": [
+          39.0,
+          222.0
+        ],
+        "mean": 159.486,
+        "pct_ge_15": 94.4,
+        "pct_ge_30": 84.7
+      },
+      "del_ge5_strict_mh2": {
+        "median": 83.5,
+        "iqr": [
+          27.5,
+          153.75
+        ],
+        "mean": 108.931,
+        "pct_ge_15": 87.5,
+        "pct_ge_30": 73.6
+      },
+      "del_ge12_strict": {
+        "median": 91.0,
+        "iqr": [
+          21.5,
+          149.25
+        ],
+        "mean": 106.958,
+        "pct_ge_15": 86.1,
+        "pct_ge_30": 73.6
+      },
+      "ins_ge3_strict": {
+        "median": 5.0,
+        "iqr": [
+          3.0,
+          8.0
+        ],
+        "mean": 7.028,
+        "pct_ge_15": 11.1,
+        "pct_ge_30": 2.8
+      },
+      "ins_ge5_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.0,
+          6.25
+        ],
+        "mean": 4.861,
+        "pct_ge_15": 2.8,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.347,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.097,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 3.0,
+        "iqr": [
+          2.0,
+          5.0
+        ],
+        "mean": 4.097,
+        "pct_ge_15": 1.4,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 139.5,
+        "iqr": [
+          43.75,
+          226.0
+        ],
+        "mean": 164.347,
+        "pct_ge_15": 95.8,
+        "pct_ge_30": 88.9
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 36.0,
+        "iqr": [
+          13.5,
+          70.0
+        ],
+        "mean": 53.431,
+        "pct_ge_15": 73.6,
+        "pct_ge_30": 61.1
+      },
+      "tmej_informative_sub_stat": {
+        "median": 20.5,
+        "iqr": [
+          5.5,
+          57.5
+        ],
+        "mean": 39.625,
+        "pct_ge_15": 58.3,
+        "pct_ge_30": 41.7
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 35.5,
+        "iqr": [
+          12.0,
+          68.0
+        ],
+        "mean": 51.278,
+        "pct_ge_15": 70.8,
+        "pct_ge_30": 59.7
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 19.5,
+        "iqr": [
+          4.0,
+          57.0
+        ],
+        "mean": 37.875,
+        "pct_ge_15": 55.6,
+        "pct_ge_30": 38.9
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 13.0,
+        "iqr": [
+          3.75,
+          42.5
+        ],
+        "mean": 29.486,
+        "pct_ge_15": 47.2,
+        "pct_ge_30": 33.3
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 179.637,
+        "iqr": [
+          25.396,
+          301.035
+        ],
+        "mean": 363.694,
+        "pct_ge_15": 75.0,
+        "pct_ge_30": 75.0
+      },
+      "cov_tumour": {
+        "median": 49.963,
+        "iqr": [
+          43.552,
+          56.126
+        ],
+        "mean": 49.821,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 94.4
+      },
+      "nrpcc": {
+        "median": 11.513,
+        "iqr": [
+          8.291,
+          16.421
+        ],
+        "mean": 12.771,
+        "pct_ge_15": 30.6,
+        "pct_ge_30": 1.4
+      }
+    },
+    "HRD_deep_cov45": {
+      "n_donors": 49,
+      "del_ge5_all": {
+        "median": 334.0,
+        "iqr": [
+          125.0,
+          545.0
+        ],
+        "mean": 402.327,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 146.0,
+        "iqr": [
+          51.0,
+          247.0
+        ],
+        "mean": 175.224,
+        "pct_ge_15": 98.0,
+        "pct_ge_30": 85.7
+      },
+      "del_ge5_strict_mh2": {
+        "median": 94.0,
+        "iqr": [
+          34.0,
+          163.0
+        ],
+        "mean": 120.122,
+        "pct_ge_15": 89.8,
+        "pct_ge_30": 77.6
+      },
+      "del_ge12_strict": {
+        "median": 106.0,
+        "iqr": [
+          34.0,
+          167.0
+        ],
+        "mean": 117.959,
+        "pct_ge_15": 89.8,
+        "pct_ge_30": 77.6
+      },
+      "ins_ge3_strict": {
+        "median": 5.0,
+        "iqr": [
+          4.0,
+          8.0
+        ],
+        "mean": 7.469,
+        "pct_ge_15": 12.2,
+        "pct_ge_30": 2.0
+      },
+      "ins_ge5_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.0,
+          7.0
+        ],
+        "mean": 5.122,
+        "pct_ge_15": 2.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.429,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.122,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 3.0,
+        "iqr": [
+          2.0,
+          6.0
+        ],
+        "mean": 4.265,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 149.0,
+        "iqr": [
+          54.0,
+          252.0
+        ],
+        "mean": 180.347,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 91.8
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 51.0,
+        "iqr": [
+          15.0,
+          76.0
+        ],
+        "mean": 62.327,
+        "pct_ge_15": 75.5,
+        "pct_ge_30": 63.3
+      },
+      "tmej_informative_sub_stat": {
+        "median": 22.0,
+        "iqr": [
+          7.0,
+          66.0
+        ],
+        "mean": 48.388,
+        "pct_ge_15": 65.3,
+        "pct_ge_30": 49.0
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 50.0,
+        "iqr": [
+          12.0,
+          72.0
+        ],
+        "mean": 59.98,
+        "pct_ge_15": 71.4,
+        "pct_ge_30": 63.3
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 22.0,
+        "iqr": [
+          6.0,
+          63.0
+        ],
+        "mean": 46.327,
+        "pct_ge_15": 63.3,
+        "pct_ge_30": 46.9
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 21.0,
+        "iqr": [
+          4.0,
+          53.0
+        ],
+        "mean": 35.755,
+        "pct_ge_15": 59.2,
+        "pct_ge_30": 40.8
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 220.961,
+        "iqr": [
+          108.448,
+          342.034
+        ],
+        "mean": 481.844,
+        "pct_ge_15": 83.7,
+        "pct_ge_30": 83.7
+      },
+      "cov_tumour": {
+        "median": 53.638,
+        "iqr": [
+          49.846,
+          58.855
+        ],
+        "mean": 55.98,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "nrpcc": {
+        "median": 12.328,
+        "iqr": [
+          10.097,
+          17.56
+        ],
+        "mean": 14.099,
+        "pct_ge_15": 38.8,
+        "pct_ge_30": 2.0
+      }
+    },
+    "HRD_high_nrpcc15": {
+      "n_donors": 22,
+      "del_ge5_all": {
+        "median": 428.5,
+        "iqr": [
+          244.75,
+          707.5
+        ],
+        "mean": 477.818,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 171.5,
+        "iqr": [
+          98.75,
+          304.0
+        ],
+        "mean": 203.318,
+        "pct_ge_15": 95.5,
+        "pct_ge_30": 81.8
+      },
+      "del_ge5_strict_mh2": {
+        "median": 108.0,
+        "iqr": [
+          51.0,
+          194.0
+        ],
+        "mean": 136.0,
+        "pct_ge_15": 90.9,
+        "pct_ge_30": 81.8
+      },
+      "del_ge12_strict": {
+        "median": 134.5,
+        "iqr": [
+          79.25,
+          206.75
+        ],
+        "mean": 143.636,
+        "pct_ge_15": 90.9,
+        "pct_ge_30": 81.8
+      },
+      "ins_ge3_strict": {
+        "median": 6.0,
+        "iqr": [
+          4.0,
+          7.75
+        ],
+        "mean": 7.136,
+        "pct_ge_15": 13.6,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict": {
+        "median": 4.5,
+        "iqr": [
+          3.0,
+          7.0
+        ],
+        "mean": 5.636,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.75
+        ],
+        "mean": 0.5,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.182,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.0,
+          6.0
+        ],
+        "mean": 4.545,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 175.0,
+        "iqr": [
+          100.0,
+          318.0
+        ],
+        "mean": 208.955,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 90.9
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 71.5,
+        "iqr": [
+          39.5,
+          125.0
+        ],
+        "mean": 83.955,
+        "pct_ge_15": 81.8,
+        "pct_ge_30": 77.3
+      },
+      "tmej_informative_sub_stat": {
+        "median": 63.0,
+        "iqr": [
+          36.75,
+          113.25
+        ],
+        "mean": 76.318,
+        "pct_ge_15": 81.8,
+        "pct_ge_30": 77.3
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 69.5,
+        "iqr": [
+          39.0,
+          117.25
+        ],
+        "mean": 80.955,
+        "pct_ge_15": 81.8,
+        "pct_ge_30": 77.3
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 60.5,
+        "iqr": [
+          36.25,
+          108.5
+        ],
+        "mean": 73.409,
+        "pct_ge_15": 81.8,
+        "pct_ge_30": 77.3
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 55.0,
+        "iqr": [
+          30.75,
+          85.25
+        ],
+        "mean": 58.636,
+        "pct_ge_15": 77.3,
+        "pct_ge_30": 77.3
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 263.277,
+        "iqr": [
+          182.337,
+          418.386
+        ],
+        "mean": 368.849,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "cov_tumour": {
+        "median": 55.01,
+        "iqr": [
+          49.108,
+          62.563
+        ],
+        "mean": 57.453,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "nrpcc": {
+        "median": 19.165,
+        "iqr": [
+          17.306,
+          22.833
+        ],
+        "mean": 20.193,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 4.5
+      }
+    },
+    "HRD_has_subclone": {
+      "n_donors": 55,
+      "del_ge5_all": {
+        "median": 303.0,
+        "iqr": [
+          100.0,
+          491.5
+        ],
+        "mean": 378.982,
+        "pct_ge_15": 98.2,
+        "pct_ge_30": 98.2
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 143.0,
+        "iqr": [
+          44.0,
+          228.0
+        ],
+        "mean": 165.291,
+        "pct_ge_15": 96.4,
+        "pct_ge_30": 85.5
+      },
+      "del_ge5_strict_mh2": {
+        "median": 80.0,
+        "iqr": [
+          29.5,
+          161.0
+        ],
+        "mean": 113.764,
+        "pct_ge_15": 89.1,
+        "pct_ge_30": 74.5
+      },
+      "del_ge12_strict": {
+        "median": 95.0,
+        "iqr": [
+          26.0,
+          151.5
+        ],
+        "mean": 112.218,
+        "pct_ge_15": 87.3,
+        "pct_ge_30": 74.5
+      },
+      "ins_ge3_strict": {
+        "median": 5.0,
+        "iqr": [
+          3.0,
+          8.0
+        ],
+        "mean": 6.945,
+        "pct_ge_15": 12.7,
+        "pct_ge_30": 1.8
+      },
+      "ins_ge5_strict": {
+        "median": 4.0,
+        "iqr": [
+          2.0,
+          7.0
+        ],
+        "mean": 4.891,
+        "pct_ge_15": 1.8,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.382,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.127,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 3.0,
+        "iqr": [
+          2.0,
+          5.0
+        ],
+        "mean": 4.055,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 144.0,
+        "iqr": [
+          46.5,
+          233.0
+        ],
+        "mean": 170.182,
+        "pct_ge_15": 98.2,
+        "pct_ge_30": 90.9
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 50.0,
+        "iqr": [
+          18.0,
+          78.5
+        ],
+        "mean": 62.255,
+        "pct_ge_15": 80.0,
+        "pct_ge_30": 65.5
+      },
+      "tmej_informative_sub_stat": {
+        "median": 33.0,
+        "iqr": [
+          8.5,
+          66.0
+        ],
+        "mean": 49.364,
+        "pct_ge_15": 69.1,
+        "pct_ge_30": 52.7
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 47.0,
+        "iqr": [
+          16.0,
+          76.0
+        ],
+        "mean": 59.855,
+        "pct_ge_15": 76.4,
+        "pct_ge_30": 63.6
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 33.0,
+        "iqr": [
+          7.0,
+          63.0
+        ],
+        "mean": 47.273,
+        "pct_ge_15": 65.5,
+        "pct_ge_30": 50.9
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 27.0,
+        "iqr": [
+          6.0,
+          55.0
+        ],
+        "mean": 36.618,
+        "pct_ge_15": 56.4,
+        "pct_ge_30": 43.6
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 231.152,
+        "iqr": [
+          150.304,
+          342.028
+        ],
+        "mean": 476.109,
+        "pct_ge_15": 98.2,
+        "pct_ge_30": 98.2
+      },
+      "cov_tumour": {
+        "median": 51.533,
+        "iqr": [
+          44.98,
+          57.045
+        ],
+        "mean": 52.451,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 100.0
+      },
+      "nrpcc": {
+        "median": 12.934,
+        "iqr": [
+          10.922,
+          18.082
+        ],
+        "mean": 14.678,
+        "pct_ge_15": 40.0,
+        "pct_ge_30": 1.8
+      }
+    },
+    "HRP_clean": {
+      "n_donors": 867,
+      "del_ge5_all": {
+        "median": 26.0,
+        "iqr": [
+          8.0,
+          59.0
+        ],
+        "mean": 45.599,
+        "pct_ge_15": 64.8,
+        "pct_ge_30": 45.8
+      },
+      "del_ge5_strict_nonrepunit": {
+        "median": 12.0,
+        "iqr": [
+          3.0,
+          26.0
+        ],
+        "mean": 20.19,
+        "pct_ge_15": 42.2,
+        "pct_ge_30": 21.2
+      },
+      "del_ge5_strict_mh2": {
+        "median": 5.0,
+        "iqr": [
+          1.0,
+          11.0
+        ],
+        "mean": 8.484,
+        "pct_ge_15": 17.9,
+        "pct_ge_30": 3.0
+      },
+      "del_ge12_strict": {
+        "median": 6.0,
+        "iqr": [
+          1.0,
+          13.0
+        ],
+        "mean": 10.638,
+        "pct_ge_15": 22.5,
+        "pct_ge_30": 7.8
+      },
+      "ins_ge3_strict": {
+        "median": 3.0,
+        "iqr": [
+          1.0,
+          7.0
+        ],
+        "mean": 5.351,
+        "pct_ge_15": 8.7,
+        "pct_ge_30": 1.3
+      },
+      "ins_ge5_strict": {
+        "median": 2.0,
+        "iqr": [
+          1.0,
+          4.0
+        ],
+        "mean": 3.264,
+        "pct_ge_15": 2.4,
+        "pct_ge_30": 0.1
+      },
+      "ins_ge5_strict_pure_tins": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.083,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge5_strict_snapback": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.05,
+        "pct_ge_15": 0.0,
+        "pct_ge_30": 0.0
+      },
+      "ins_ge6_strict": {
+        "median": 2.0,
+        "iqr": [
+          0.0,
+          4.0
+        ],
+        "mean": 2.75,
+        "pct_ge_15": 1.3,
+        "pct_ge_30": 0.0
+      },
+      "tmej_informative_strict_total": {
+        "median": 14.0,
+        "iqr": [
+          4.0,
+          30.0
+        ],
+        "mean": 23.454,
+        "pct_ge_15": 48.6,
+        "pct_ge_30": 26.2
+      },
+      "tmej_informative_sub_ccf07": {
+        "median": 4.0,
+        "iqr": [
+          1.0,
+          10.0
+        ],
+        "mean": 7.261,
+        "pct_ge_15": 14.5,
+        "pct_ge_30": 2.2
+      },
+      "tmej_informative_sub_stat": {
+        "median": 3.0,
+        "iqr": [
+          1.0,
+          7.0
+        ],
+        "mean": 5.438,
+        "pct_ge_15": 9.1,
+        "pct_ge_30": 1.2
+      },
+      "del_ge5_strict_sub_ccf07": {
+        "median": 3.0,
+        "iqr": [
+          1.0,
+          8.0
+        ],
+        "mean": 5.788,
+        "pct_ge_15": 9.8,
+        "pct_ge_30": 1.4
+      },
+      "del_ge5_strict_sub_stat": {
+        "median": 2.0,
+        "iqr": [
+          0.0,
+          5.5
+        ],
+        "mean": 4.223,
+        "pct_ge_15": 5.1,
+        "pct_ge_30": 0.6
+      },
+      "del_ge12_strict_sub_stat": {
+        "median": 1.0,
+        "iqr": [
+          0.0,
+          4.0
+        ],
+        "mean": 2.905,
+        "pct_ge_15": 2.3,
+        "pct_ge_30": 0.3
+      },
+      "pcawg_num_subclonal_indels": {
+        "median": 46.864,
+        "iqr": [
+          0.0,
+          138.735
+        ],
+        "mean": 107.592,
+        "pct_ge_15": 66.2,
+        "pct_ge_30": 57.9
+      },
+      "cov_tumour": {
+        "median": 40.691,
+        "iqr": [
+          33.088,
+          57.64
+        ],
+        "mean": 45.834,
+        "pct_ge_15": 100.0,
+        "pct_ge_30": 89.5
+      },
+      "nrpcc": {
+        "median": 12.759,
+        "iqr": [
+          8.743,
+          16.273
+        ],
+        "mean": 13.261,
+        "pct_ge_15": 33.8,
+        "pct_ge_30": 2.3
+      }
+    }
+  },
+  "tins_and_oracle_fail": {
+    "naive_all__ge5__ALL": {
+      "n_obs": 7964,
+      "n_null": 7964,
+      "n_obs_nontandem": 1358,
+      "n_null_nontandem": 7954,
+      "obs_tandem_pct": 82.95,
+      "null_tandem_pct": 0.13,
+      "obs_pure_tins_n": 351,
+      "obs_pure_tins_pct": 4.41,
+      "null_pure_tins_n": 842,
+      "null_pure_tins_pct": 10.57,
+      "obs_pure_tins_given_nt_pct": 25.85,
+      "null_pure_tins_given_nt_pct": 10.59,
+      "pure_tins_given_nt_enrichment": 2.44,
+      "obs_snapback_n": 131,
+      "obs_snapback_given_nt_pct": 9.65,
+      "null_snapback_n": 448,
+      "null_snapback_given_nt_pct": 5.63,
+      "snapback_given_nt_enrichment": 1.71
+    },
+    "naive_all__ge5__HRD": {
+      "n_obs": 835,
+      "n_null": 835,
+      "n_obs_nontandem": 205,
+      "n_null_nontandem": 834,
+      "obs_tandem_pct": 75.45,
+      "null_tandem_pct": 0.12,
+      "obs_pure_tins_n": 75,
+      "obs_pure_tins_pct": 8.98,
+      "null_pure_tins_n": 89,
+      "null_pure_tins_pct": 10.66,
+      "obs_pure_tins_given_nt_pct": 36.59,
+      "null_pure_tins_given_nt_pct": 10.67,
+      "pure_tins_given_nt_enrichment": 3.43,
+      "obs_snapback_n": 29,
+      "obs_snapback_given_nt_pct": 14.15,
+      "null_snapback_n": 51,
+      "null_snapback_given_nt_pct": 6.12,
+      "snapback_given_nt_enrichment": 2.31
+    },
+    "naive_all__ge5__HRP": {
+      "n_obs": 6510,
+      "n_null": 6510,
+      "n_obs_nontandem": 1052,
+      "n_null_nontandem": 6502,
+      "obs_tandem_pct": 83.84,
+      "null_tandem_pct": 0.12,
+      "obs_pure_tins_n": 252,
+      "obs_pure_tins_pct": 3.87,
+      "null_pure_tins_n": 687,
+      "null_pure_tins_pct": 10.55,
+      "obs_pure_tins_given_nt_pct": 23.95,
+      "null_pure_tins_given_nt_pct": 10.57,
+      "pure_tins_given_nt_enrichment": 2.27,
+      "obs_snapback_n": 94,
+      "obs_snapback_given_nt_pct": 8.94,
+      "null_snapback_n": 366,
+      "null_snapback_given_nt_pct": 5.63,
+      "snapback_given_nt_enrichment": 1.59
+    },
+    "naive_all__ge6__ALL": {
+      "n_obs": 6560,
+      "n_null": 6560,
+      "n_obs_nontandem": 1119,
+      "n_null_nontandem": 6558,
+      "obs_tandem_pct": 82.94,
+      "null_tandem_pct": 0.03,
+      "obs_pure_tins_n": 219,
+      "obs_pure_tins_pct": 3.34,
+      "null_pure_tins_n": 258,
+      "null_pure_tins_pct": 3.93,
+      "obs_pure_tins_given_nt_pct": 19.57,
+      "null_pure_tins_given_nt_pct": 3.93,
+      "pure_tins_given_nt_enrichment": 4.97,
+      "obs_snapback_n": 50,
+      "obs_snapback_given_nt_pct": 4.47,
+      "null_snapback_n": 123,
+      "null_snapback_given_nt_pct": 1.88,
+      "snapback_given_nt_enrichment": 2.38
+    },
+    "naive_all__ge6__HRD": {
+      "n_obs": 701,
+      "n_null": 701,
+      "n_obs_nontandem": 182,
+      "n_null_nontandem": 701,
+      "obs_tandem_pct": 74.04,
+      "null_tandem_pct": 0.0,
+      "obs_pure_tins_n": 57,
+      "obs_pure_tins_pct": 8.13,
+      "null_pure_tins_n": 36,
+      "null_pure_tins_pct": 5.14,
+      "obs_pure_tins_given_nt_pct": 31.32,
+      "null_pure_tins_given_nt_pct": 5.14,
+      "pure_tins_given_nt_enrichment": 6.1,
+      "obs_snapback_n": 14,
+      "obs_snapback_given_nt_pct": 7.69,
+      "null_snapback_n": 18,
+      "null_snapback_given_nt_pct": 2.57,
+      "snapback_given_nt_enrichment": 3.0
+    },
+    "naive_all__ge6__HRP": {
+      "n_obs": 5348,
+      "n_null": 5348,
+      "n_obs_nontandem": 855,
+      "n_null_nontandem": 5347,
+      "obs_tandem_pct": 84.01,
+      "null_tandem_pct": 0.02,
+      "obs_pure_tins_n": 151,
+      "obs_pure_tins_pct": 2.82,
+      "null_pure_tins_n": 206,
+      "null_pure_tins_pct": 3.85,
+      "obs_pure_tins_given_nt_pct": 17.66,
+      "null_pure_tins_given_nt_pct": 3.85,
+      "pure_tins_given_nt_enrichment": 4.58,
+      "obs_snapback_n": 34,
+      "obs_snapback_given_nt_pct": 3.98,
+      "null_snapback_n": 101,
+      "null_snapback_given_nt_pct": 1.89,
+      "snapback_given_nt_enrichment": 2.11
+    },
+    "nuisance_lowmap_or_lc__ge5__ALL": {
+      "n_obs": 2035,
+      "n_null": 2035,
+      "n_obs_nontandem": 533,
+      "n_null_nontandem": 2030,
+      "obs_tandem_pct": 73.81,
+      "null_tandem_pct": 0.25,
+      "obs_pure_tins_n": 161,
+      "obs_pure_tins_pct": 7.91,
+      "null_pure_tins_n": 283,
+      "null_pure_tins_pct": 13.91,
+      "obs_pure_tins_given_nt_pct": 30.21,
+      "null_pure_tins_given_nt_pct": 13.94,
+      "pure_tins_given_nt_enrichment": 2.17,
+      "obs_snapback_n": 44,
+      "obs_snapback_given_nt_pct": 8.26,
+      "null_snapback_n": 159,
+      "null_snapback_given_nt_pct": 7.83,
+      "snapback_given_nt_enrichment": 1.05
+    },
+    "nuisance_lowmap_or_lc__ge5__HRD": {
+      "n_obs": 217,
+      "n_null": 217,
+      "n_obs_nontandem": 61,
+      "n_null_nontandem": 216,
+      "obs_tandem_pct": 71.89,
+      "null_tandem_pct": 0.46,
+      "obs_pure_tins_n": 24,
+      "obs_pure_tins_pct": 11.06,
+      "null_pure_tins_n": 33,
+      "null_pure_tins_pct": 15.21,
+      "obs_pure_tins_given_nt_pct": 39.34,
+      "null_pure_tins_given_nt_pct": 15.28,
+      "pure_tins_given_nt_enrichment": 2.58,
+      "obs_snapback_n": 11,
+      "obs_snapback_given_nt_pct": 18.03,
+      "null_snapback_n": 21,
+      "null_snapback_given_nt_pct": 9.72,
+      "snapback_given_nt_enrichment": 1.85
+    },
+    "nuisance_lowmap_or_lc__ge5__HRP": {
+      "n_obs": 1662,
+      "n_null": 1662,
+      "n_obs_nontandem": 438,
+      "n_null_nontandem": 1658,
+      "obs_tandem_pct": 73.65,
+      "null_tandem_pct": 0.24,
+      "obs_pure_tins_n": 129,
+      "obs_pure_tins_pct": 7.76,
+      "null_pure_tins_n": 233,
+      "null_pure_tins_pct": 14.02,
+      "obs_pure_tins_given_nt_pct": 29.45,
+      "null_pure_tins_given_nt_pct": 14.05,
+      "pure_tins_given_nt_enrichment": 2.1,
+      "obs_snapback_n": 31,
+      "obs_snapback_given_nt_pct": 7.08,
+      "null_snapback_n": 130,
+      "null_snapback_given_nt_pct": 7.84,
+      "snapback_given_nt_enrichment": 0.9
+    },
+    "nuisance_lowmap_or_lc__ge6__ALL": {
+      "n_obs": 1608,
+      "n_null": 1608,
+      "n_obs_nontandem": 450,
+      "n_null_nontandem": 1608,
+      "obs_tandem_pct": 72.01,
+      "null_tandem_pct": 0.0,
+      "obs_pure_tins_n": 113,
+      "obs_pure_tins_pct": 7.03,
+      "null_pure_tins_n": 89,
+      "null_pure_tins_pct": 5.53,
+      "obs_pure_tins_given_nt_pct": 25.11,
+      "null_pure_tins_given_nt_pct": 5.53,
+      "pure_tins_given_nt_enrichment": 4.54,
+      "obs_snapback_n": 17,
+      "obs_snapback_given_nt_pct": 3.78,
+      "null_snapback_n": 43,
+      "null_snapback_given_nt_pct": 2.67,
+      "snapback_given_nt_enrichment": 1.41
+    },
+    "nuisance_lowmap_or_lc__ge6__HRD": {
+      "n_obs": 175,
+      "n_null": 175,
+      "n_obs_nontandem": 53,
+      "n_null_nontandem": 175,
+      "obs_tandem_pct": 69.71,
+      "null_tandem_pct": 0.0,
+      "obs_pure_tins_n": 17,
+      "obs_pure_tins_pct": 9.71,
+      "null_pure_tins_n": 15,
+      "null_pure_tins_pct": 8.57,
+      "obs_pure_tins_given_nt_pct": 32.08,
+      "null_pure_tins_given_nt_pct": 8.57,
+      "pure_tins_given_nt_enrichment": 3.74,
+      "obs_snapback_n": 4,
+      "obs_snapback_given_nt_pct": 7.55,
+      "null_snapback_n": 9,
+      "null_snapback_given_nt_pct": 5.14,
+      "snapback_given_nt_enrichment": 1.47
+    },
+    "nuisance_lowmap_or_lc__ge6__HRP": {
+      "n_obs": 1308,
+      "n_null": 1308,
+      "n_obs_nontandem": 367,
+      "n_null_nontandem": 1308,
+      "obs_tandem_pct": 71.94,
+      "null_tandem_pct": 0.0,
+      "obs_pure_tins_n": 92,
+      "obs_pure_tins_pct": 7.03,
+      "null_pure_tins_n": 67,
+      "null_pure_tins_pct": 5.12,
+      "obs_pure_tins_given_nt_pct": 25.07,
+      "null_pure_tins_given_nt_pct": 5.12,
+      "pure_tins_given_nt_enrichment": 4.89,
+      "obs_snapback_n": 13,
+      "obs_snapback_given_nt_pct": 3.54,
+      "null_snapback_n": 32,
+      "null_snapback_given_nt_pct": 2.45,
+      "snapback_given_nt_enrichment": 1.45
+    },
+    "strict_m50_nonrmsk__ge5__ALL": {
+      "n_obs": 3440,
+      "n_null": 3428,
+      "n_obs_nontandem": 471,
+      "n_null_nontandem": 3423,
+      "obs_tandem_pct": 86.31,
+      "null_tandem_pct": 0.15,
+      "obs_pure_tins_n": 101,
+      "obs_pure_tins_pct": 2.94,
+      "null_pure_tins_n": 288,
+      "null_pure_tins_pct": 8.4,
+      "obs_pure_tins_given_nt_pct": 21.44,
+      "null_pure_tins_given_nt_pct": 8.41,
+      "pure_tins_given_nt_enrichment": 2.55,
+      "obs_snapback_n": 51,
+      "obs_snapback_given_nt_pct": 10.83,
+      "null_snapback_n": 161,
+      "null_snapback_given_nt_pct": 4.7,
+      "snapback_given_nt_enrichment": 2.3
+    },
+    "strict_m50_nonrmsk__ge5__HRD": {
+      "n_obs": 350,
+      "n_null": 348,
+      "n_obs_nontandem": 84,
+      "n_null_nontandem": 348,
+      "obs_tandem_pct": 76.0,
+      "null_tandem_pct": 0.0,
+      "obs_pure_tins_n": 25,
+      "obs_pure_tins_pct": 7.14,
+      "null_pure_tins_n": 25,
+      "null_pure_tins_pct": 7.18,
+      "obs_pure_tins_given_nt_pct": 29.76,
+      "null_pure_tins_given_nt_pct": 7.18,
+      "pure_tins_given_nt_enrichment": 4.14,
+      "obs_snapback_n": 7,
+      "obs_snapback_given_nt_pct": 8.33,
+      "null_snapback_n": 13,
+      "null_snapback_given_nt_pct": 3.74,
+      "snapback_given_nt_enrichment": 2.23
+    },
+    "strict_m50_nonrmsk__ge5__HRP": {
+      "n_obs": 2830,
+      "n_null": 2822,
+      "n_obs_nontandem": 357,
+      "n_null_nontandem": 2818,
+      "obs_tandem_pct": 87.39,
+      "null_tandem_pct": 0.14,
+      "obs_pure_tins_n": 72,
+      "obs_pure_tins_pct": 2.54,
+      "null_pure_tins_n": 245,
+      "null_pure_tins_pct": 8.68,
+      "obs_pure_tins_given_nt_pct": 20.17,
+      "null_pure_tins_given_nt_pct": 8.69,
+      "pure_tins_given_nt_enrichment": 2.32,
+      "obs_snapback_n": 43,
+      "obs_snapback_given_nt_pct": 12.04,
+      "null_snapback_n": 138,
+      "null_snapback_given_nt_pct": 4.9,
+      "snapback_given_nt_enrichment": 2.46
+    },
+    "strict_m50_nonrmsk__ge6__ALL": {
+      "n_obs": 2906,
+      "n_null": 2894,
+      "n_obs_nontandem": 381,
+      "n_null_nontandem": 2893,
+      "obs_tandem_pct": 86.89,
+      "null_tandem_pct": 0.03,
+      "obs_pure_tins_n": 56,
+      "obs_pure_tins_pct": 1.93,
+      "null_pure_tins_n": 92,
+      "null_pure_tins_pct": 3.18,
+      "obs_pure_tins_given_nt_pct": 14.7,
+      "null_pure_tins_given_nt_pct": 3.18,
+      "pure_tins_given_nt_enrichment": 4.62,
+      "obs_snapback_n": 19,
+      "obs_snapback_given_nt_pct": 4.99,
+      "null_snapback_n": 40,
+      "null_snapback_given_nt_pct": 1.38,
+      "snapback_given_nt_enrichment": 3.61
+    },
+    "strict_m50_nonrmsk__ge6__HRD": {
+      "n_obs": 295,
+      "n_null": 293,
+      "n_obs_nontandem": 75,
+      "n_null_nontandem": 293,
+      "obs_tandem_pct": 74.58,
+      "null_tandem_pct": 0.0,
+      "obs_pure_tins_n": 19,
+      "obs_pure_tins_pct": 6.44,
+      "null_pure_tins_n": 7,
+      "null_pure_tins_pct": 2.39,
+      "obs_pure_tins_given_nt_pct": 25.33,
+      "null_pure_tins_given_nt_pct": 2.39,
+      "pure_tins_given_nt_enrichment": 10.6,
+      "obs_snapback_n": 3,
+      "obs_snapback_given_nt_pct": 4.0,
+      "null_snapback_n": 2,
+      "null_snapback_given_nt_pct": 0.68,
+      "snapback_given_nt_enrichment": 5.86
+    },
+    "strict_m50_nonrmsk__ge6__HRP": {
+      "n_obs": 2384,
+      "n_null": 2376,
+      "n_obs_nontandem": 279,
+      "n_null_nontandem": 2375,
+      "obs_tandem_pct": 88.3,
+      "null_tandem_pct": 0.04,
+      "obs_pure_tins_n": 34,
+      "obs_pure_tins_pct": 1.43,
+      "null_pure_tins_n": 80,
+      "null_pure_tins_pct": 3.37,
+      "obs_pure_tins_given_nt_pct": 12.19,
+      "null_pure_tins_given_nt_pct": 3.37,
+      "pure_tins_given_nt_enrichment": 3.62,
+      "obs_snapback_n": 15,
+      "obs_snapback_given_nt_pct": 5.38,
+      "null_snapback_n": 36,
+      "null_snapback_given_nt_pct": 1.52,
+      "snapback_given_nt_enrichment": 3.55
+    }
+  },
+  "brca_biallelic_vs_hrp_contrasts": {
+    "del_ge5_mh2_frac": {
+      "n_pos": 29,
+      "n_neg": 609,
+      "pos_median": 0.7037,
+      "neg_median": 0.4156,
+      "auroc": 0.9285,
+      "mwu_p": 5.985e-15
+    },
+    "id6_frac": {
+      "n_pos": 29,
+      "n_neg": 867,
+      "pos_median": 0.466,
+      "neg_median": 0.0,
+      "auroc": 1.0,
+      "mwu_p": 1.46e-196
+    },
+    "sbs3_frac": {
+      "n_pos": 29,
+      "n_neg": 867,
+      "pos_median": 0.5482,
+      "neg_median": 0.0,
+      "auroc": 0.9828,
+      "mwu_p": 1.21e-189
+    },
+    "mean_flank_3mer_div": {
+      "n_pos": 29,
+      "n_neg": 776,
+      "pos_median": 0.6289,
+      "neg_median": 0.6285,
+      "auroc": 0.5119,
+      "mwu_p": 0.8278
+    },
+    "ins_ge5_strict_pure_tins": {
+      "n_pos": 29,
+      "n_neg": 867,
+      "pos_median": 0.0,
+      "neg_median": 0.0,
+      "auroc": 0.6063,
+      "mwu_p": 1.457e-05
+    },
+    "ins_ge5_strict_snapback": {
+      "n_pos": 29,
+      "n_neg": 867,
+      "pos_median": 0.0,
+      "neg_median": 0.0,
+      "auroc": 0.5285,
+      "mwu_p": 0.1587
+    }
+  },
+  "hrd_any_vs_hrp_contrasts": {
+    "del_ge5_mh2_frac": {
+      "n_pos": 71,
+      "n_neg": 609,
+      "pos_median": 0.68,
+      "neg_median": 0.4156,
+      "auroc": 0.9051,
+      "mwu_p": 4.895e-29
+    },
+    "id6_frac": {
+      "n_pos": 72,
+      "n_neg": 867,
+      "pos_median": 0.4117,
+      "neg_median": 0.0,
+      "auroc": 0.9653,
+      "mwu_p": 2.139e-190
+    },
+    "sbs3_frac": {
+      "n_pos": 72,
+      "n_neg": 867,
+      "pos_median": 0.5008,
+      "neg_median": 0.0,
+      "auroc": 0.8889,
+      "mwu_p": 1.336e-157
+    },
+    "mean_flank_3mer_div": {
+      "n_pos": 71,
+      "n_neg": 776,
+      "pos_median": 0.6292,
+      "neg_median": 0.6285,
+      "auroc": 0.5006,
+      "mwu_p": 0.9861
+    },
+    "ins_ge5_strict_pure_tins": {
+      "n_pos": 72,
+      "n_neg": 867,
+      "pos_median": 0.0,
+      "neg_median": 0.0,
+      "auroc": 0.5727,
+      "mwu_p": 8.583e-06
+    },
+    "ins_ge5_strict_snapback": {
+      "n_pos": 72,
+      "n_neg": 867,
+      "pos_median": 0.0,
+      "neg_median": 0.0,
+      "auroc": 0.5188,
+      "mwu_p": 0.1565
+    }
+  }
+}
