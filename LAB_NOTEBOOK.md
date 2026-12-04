@@ -161,6 +161,20 @@
 
 ---
 
+## Entry 010 — 2026-12-04 — v0.6.0 — Option B (`Family 4`) Hardened `DEV` Freeze & `HMF VAULT_FINAL` Pre-Registration
+- **Hypothesis / Math Change:** Hardened `scripts/optionb_amplicon_mmbir_dev.py` for single-shot confirmatory execution on `HMF VAULT_FINAL` (`439` patients, physically sealed): added `--split DEV|VAL_DEV|VAULT_FINAL` (first-line `load_hmf_amplicon_split_guard` before any I/O), strict 1-to-1 equal-length (`total_bp_own == total_bp_decoy`) mutually non-overlapping shifted-amplicon decoys (`used_decoy_ivs`), patient-clustered paired bootstrap (`B = 2,000`, `seed = 42`), unweighted patient-level paired Wilcoxon sensitivity, and exact Holm-Bonferroni across `m = 2` primaries (`OB-P1`: all `dist > 100 bp` strict hits; `OB-P2`: long-range `dist > 10 kb` or inter-chromosomal strict hits).
+- **Fresh Internal Code/Data Integrity Review (`d803d4da-6f27-4b0c-a65c-7c8cfdc955a6`):**
+  - Caught & fixed 4 issues before freezing: (1) exact detectable-start trial count `n_q = max(1, min(L - best_len, min(L, 120) - 12) + 1)` when `L > 120`, (2) mutual non-overlap among decoy segments (`used_decoy_ivs`), (3) stricter decoy `N`-run rejection (`<= own_N_frac + 5%`, capped at `20%`) with expanded `DECOY_SHIFTS`, and (4) exact `own_vs_decoy_parity` diagnostics (`nonN_frac`, `gc_frac`, `m50_frac`, `strict_m50_non_rmsk_frac`, `strict_bp_ratio_own_over_decoy`) logged to JSON & MD.
+  - Added unit tests (`test_optionb_mmbir_primitives`) in `tests/test_core_invariants.py` (**23/23 passing**).
+- **Re-Run Hardened `HMF DEV` Results (`results/optionb_mmbir/optionb_mmbir_summary_dev.json`):**
+  - **Searchable-Space Parity (`530` amplicons, junction-weighted):** non-N `99.65%` vs `99.99%` | GC `42.10%` vs `41.48%` | `M50==1.0` `84.99%` vs `86.22%` | **Strict `M50==1.0 & non-RM` `47.48%` vs `47.77%` (ratio `0.9938×` — conservative against Own)**.
+  - **Oracle-Fail Proof:** Unmasked decoy `17.79%` vs strict decoy `1.73%` (**`10.3×` inflation** without `M50==1.0 & non-RM`).
+  - **`OB-P1` (`dist > 100 bp`):** Own **`9.40%`** (`103 / 1,096`) vs Decoy **`1.73%`** (`19 / 1,096`), ratio **`5.42×`**, `Δ = +7.66%` (Pt Boot 95% CI `[5.61, 9.90]%`, **`Holm p = 0.0010`**, paired Wilcoxon `p = 3.71e-10`) -> **`PASS`**.
+  - **`OB-P2` (`dist > 10 kb` or inter-chrom):** Own **`6.84%`** (`75 / 1,096`) vs Decoy **`1.73%`** (`19 / 1,096`), ratio **`3.95×`**, `Δ = +5.11%` (Pt Boot 95% CI `[3.34, 7.11]%`, **`Holm p = 0.0010`**, paired Wilcoxon `p = 8.50e-06`) -> **`PASS`**.
+- **Decision:** Froze `v0.6.0` and locked [`docs/PREREG_OPTIONB_HMF_VAULT_FINAL.md`](docs/PREREG_OPTIONB_HMF_VAULT_FINAL.md) (projected `HMF VAULT_FINAL` power: `> 98%` for `OB-P1`, `~87–91%` for `OB-P2`). **`HMF VAULT_FINAL` remains physically sealed** pending `AUDIT 4` (Option B Pre-Unseal) / O.J.R. unseal clearance.
+
+---
+
 *(Template for future entries)*
 ```markdown
 ## Entry NNN — YYYY-MM-DD — v0.X — Short Descriptive Title

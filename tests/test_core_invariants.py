@@ -642,6 +642,87 @@ class TestGate1AndMixture(unittest.TestCase):
         self.assertGreater(tf.score_1mm_dinuc, 1.5)
         self.assertTrue(tf.rescued_by_1mm)
 
+    def test_optionb_mmbir_primitives(self) -> None:
+        import importlib.util
+        from pathlib import Path
+        from types import SimpleNamespace
+
+        mod_path = Path(__file__).resolve().parents[1] / "scripts" / "optionb_amplicon_mmbir_dev.py"
+        spec = importlib.util.spec_from_file_location("optionb_mmbir_mod", mod_path)
+        assert spec is not None and spec.loader is not None
+        ob = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ob)
+
+        # 1. Half-open interval overlap semantics
+        self.assertFalse(ob._overlaps_any(10, 20, [(0, 10), (20, 30)]))
+        self.assertTrue(ob._overlaps_any(10, 21, [(20, 30)]))
+        self.assertTrue(ob._overlaps_any(19, 25, [(10, 20)]))
+
+        # 2. Exact Holm-Bonferroni adjustment
+        self.assertEqual(ob.holm_adjust([0.001, 0.02]), [0.002, 0.02])
+        self.assertEqual(ob.holm_adjust([0.03, 0.01]), [0.03, 0.02])
+        self.assertEqual(ob.holm_adjust([0.6, 0.7]), [1.0, 1.0])
+
+        # 3. _strict_bp_in_interval exact two-pointer subtraction
+        m50_mock = SimpleNamespace(
+            starts={"chr1": np.array([100, 300], dtype=np.int32)},
+            ends={"chr1": np.array([200, 400], dtype=np.int32)},
+        )
+        rmsk_mock = SimpleNamespace(
+            starts={"chr1": np.array([150, 320, 380], dtype=np.int32)},
+            ends={"chr1": np.array([250, 340, 450], dtype=np.int32)},
+        )
+        # Query [120, 390): M50 covers [120,200)=80 + [300,390)=90 -> 170 bp.
+        # RMSK overlap inside M50: [150,200)=50 + [320,340)=20 + [380,390)=10 -> 80 bp.
+        # Strict = 170 - 80 = 90 bp.
+        m50_bp, strict_bp = ob._strict_bp_in_interval("chr1", 120, 390, m50_mock, rmsk_mock)
+        self.assertEqual(m50_bp, 170)
+        self.assertEqual(strict_bp, 90)
+
+        # 4. search_distant_template: excludes <=100 bp, recovers >100 bp & inter-chromosomal
+        rng = np.random.default_rng(2026)
+        bases = np.array(list("ACGT"))
+        ins16 = "GCTATCCGATGACCTA"  # 16 bp
+        bg_mono, bg_trans = ob._bg_dinuc_model("ACGT" * 200)
+
+        # Plant ins16 within 50 bp of cut1=500 -> MUST be excluded!
+        seg_near = "".join(rng.choice(bases, size=530)) + ins16 + "".join(rng.choice(bases, size=500))
+        res_near = ob.search_distant_template(ins16, [("chr1", 0, seg_near)], "chr1", 500, "chr1", 2000, bg_mono, bg_trans)
+        self.assertEqual(res_near["best_len"], 0)
+
+        # Plant ins16 at pos 1200 (dist = 700 bp from cut1=500) -> recovered direct
+        seg_far = "".join(rng.choice(bases, size=1200)) + ins16 + "".join(rng.choice(bases, size=500))
+        res_far = ob.search_distant_template(ins16, [("chr1", 0, seg_far)], "chr1", 500, "chr1", 5000, bg_mono, bg_trans)
+        self.assertEqual(res_far["best_len"], 16)
+        self.assertEqual(res_far["strand"], "direct")
+        self.assertEqual(res_far["min_dist"], 700)
+        self.assertGreater(res_far["score_dinuc"], 2.0)
+
+        # Plant revcomp(ins16) on chr2 -> recovered inverted with min_dist == -1
+        seg_chr2 = "".join(rng.choice(bases, size=300)) + revcomp(ins16) + "".join(rng.choice(bases, size=300))
+        res_ic = ob.search_distant_template(ins16, [("chr2", 1000, seg_chr2)], "chr1", 500, "chr1", 5000, bg_mono, bg_trans)
+        self.assertEqual(res_ic["best_len"], 16)
+        self.assertEqual(res_ic["strand"], "inverted")
+        self.assertEqual(res_ic["min_dist"], -1)
+        self.assertGreater(res_ic["score_dinuc"], 2.0)
+
+        # 5. patient_clustered_paired_rate_test: empty, positive, and null
+        r_empty = ob.patient_clustered_paired_rate_test(np.array([]), np.array([]), np.array([]))
+        self.assertEqual(r_empty["n_patients"], 0)
+        self.assertEqual(r_empty["p_one_sided_boot"], 1.0)
+
+        pids = np.array([f"P{i}" for i in range(25) for _ in range(4)])
+        y_own = np.array([1, 1, 0, 0] * 25)
+        y_dec = np.array([0, 0, 0, 0] * 25)
+        r_pos = ob.patient_clustered_paired_rate_test(pids, y_own, y_dec, n_boot=400, seed=7)
+        self.assertAlmostEqual(r_pos["diff_pct"], 50.0, places=2)
+        self.assertLess(r_pos["p_one_sided_boot"], 0.01)
+        self.assertLess(r_pos["patient_weighted_wilcoxon_p"], 0.001)
+
+        r_null = ob.patient_clustered_paired_rate_test(pids, y_dec, y_dec, n_boot=200, seed=7)
+        self.assertEqual(r_null["diff_pct"], 0.0)
+        self.assertEqual(r_null["patient_weighted_wilcoxon_p"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
