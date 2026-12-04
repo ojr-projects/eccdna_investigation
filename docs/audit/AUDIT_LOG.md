@@ -653,3 +653,174 @@ AUDIT 3 may unseal VAULT_FINAL, for the cohorts O.J.R. records under steer 24, a
 - **Inference:**
   - Run-time working-tree equivalence, from timestamps and reproduction.
   - That HMF VAL_DEV is contaminated for new hypotheses, since it was exposed through exploratory tables.
+
+
+---
+
+## AUDIT 3 — VAULT_FINAL Confirmation + Sense & Equation Audit — 2026-12-04
+
+- **Commits audited:**
+  - `a8b351c` (v0.5.3): pre-unseal preparation.
+  - `c966359` (v0.5.4): the single-shot VAULT_FINAL run and AUDIT 3 handoff.
+- **Auditor:** Claude Fable, read-only, no helper agents. Every ✔ was recomputed by the auditor.
+
+### Verdict: AUDIT 3 CLEARS v0.5.4 for release, preprint and Hartwig DAR, strictly within the licensed claim boundaries below. HMF VAULT_FINAL (439 patients) is preserved for Option B.
+- The confirmatory chain DEV → VAL_DEV → VAULT_FINAL is intact for Families 1 and 2.
+- No final steer requires a rerun or a code change.
+- Steers 27–30 are binding on the wording of release-facing text: the README or model card, preprint, release notes and DAR text.
+- Steer 31 is binding before any Hartwig DAR data are ingested.
+- The tagged v0.5.4 code should stay byte-frozen. Correct its overclaiming docstrings in an errata or model card, or in a later comment-only commit whose diff contains no code tokens.
+
+### (1) `a8b351c` met every AUDIT 2 automatic pre-unseal condition ✔
+- **(a) Scope ✔:** it touched only:
+  - `docs/PREREG_VAULT_FINAL.md` (new);
+  - `scripts/evaluate_prereg_val_dev.py`, in `main()` only: the `--families` option, the interpretation labels and output text. `evaluate_family{1,2,3}_*` are unchanged;
+  - `src/juncmech/splits.py`: `SEALED_COHORT_SPLITS = {("hmf_amplicon", "VAULT_FINAL")}` and `_check_cohort_seal`, applied in all three guard loaders;
+  - `tests/test_core_invariants.py`;
+  - `LAB_NOTEBOOK.md` and `AUDIT_STATE.md`;
+  - `docs/audit/AUDIT_LOG.md`. Its diff is 0 removed lines, and the added text is byte-identical to the auditor's AUDIT 2 entry, including the auditor's own scope fix.
+- **(b) Unchanged ✔:** the diff of `scripts/gate*.py` and `src/juncmech/{stats,coords,tracks}.py` since `fc6ccfc` is 0 lines. The core `mixture`, `gapped_mh` and `tins` modules have a 0-line diff since `86f215c`. The split TSV SHA256s match the ledger.
+- **(c) Reproduction ✔:** running `evaluate_family1_gate1` and `evaluate_family2_gate2a` in memory reproduces the committed Family 1 and 2 blocks byte-identically on `dev`, `val_dev` and `vault_final`.
+- **(d) Tests ✔:** the suite passes. The HMF VAULT_FINAL `PermissionError` assertion (`tests/test_core_invariants.py:478-479`) is intact.
+- **Director decision:** O.J.R.'s Option 1 is recorded in `LAB_NOTEBOOK.md` Entry 007 and `AUDIT_STATE.md`.
+
+### (2) No code changed between `a8b351c` and the VAULT_FINAL run ✔
+- **No code diff:** `git diff a8b351c c966359 -- src scripts tests splits` is 0 lines. The core model is byte-identical to `86f215c`.
+- **Timing:** `a8b351c` was committed at 15:35:08 UTC. The VAULT_FINAL outputs are timestamped 15:36:01 (gate1), 15:38:22–48 (gate2a) and 15:38:59 (evaluator), in the pre-registered order. No Gate 2B VAULT_FINAL output exists.
+- **Inference:** run-time working-tree equivalence is inferred from timestamps and exact reproduction, as in AUDIT 2.
+
+### (3) HMF VAULT_FINAL stayed sealed ✔
+- None of the 439 HMF VAULT_FINAL `sample_name` IDs appears in any file under `results/`.
+- There are no `results/gate2b/*vault_final*` files.
+- The guard raises for `("hmf_amplicon", "VAULT_FINAL")`.
+- PCAWG VAULT_FINAL donors are disjoint from the DEV and VAL_DEV donors in the Gate 2A outputs (0 overlap with each).
+
+### Re-verification of the VAULT_FINAL evaluation ✔
+- **Family 1** (19 evaluated: 15 active vs 4 blocked, of which 2 are POLQ_KO and 2 ART558; HCT116 17, HF1 1, GM12878 1; all 12 projects also in DEV):
+  - Recomputed from `gate1_per_sample_vault_final.tsv`: AUROC `pi_bio_TMEJ` 0.9167 vs exact-MH 0.4667.
+  - `tins_ge15_frac` one-sided MWU p = 0.0183.
+  - POLQ_KO `tins_ge15_frac` = {0.0032, 0}, median 0.0016.
+  - G1-P1 raw p = 0.0140 and G1-P2 p = 0.0183. Holm gives 0.028 for both. **PASS** ✔
+- **Family 2** (8 BRCA-biallelic vs 343; histologies: Breast 4, Liver, Ovary, Prostate, Panc-Endocrine 1 each):
+  - Recomputed AUROCs: activity 0.9843, `id6_count` 0.9825, `pi_bio_TMEJ` 0.9741, exact-MH fraction 0.9085, `n_jxn_all` 0.9789.
+  - G2A-P1 non-inferiority p = 0.0005 and G2A-P2 p = 0.0005, each Holm-adjusted to 0.0010. **PASS** ✔
+  - The boundary diagnostics reproduce:
+    - over burden: p = 0.039;
+    - over burden + ID6: p = 0.90;
+    - over histology + ID6: p = 0.48;
+    - `pi_bio_TMEJ` vs `id6_frac`: non-inferiority not met (p = 0.12).
+- **Overall:** PASS for all evaluated families, consistent across all three splits.
+
+| Endpoint | DEV | VAL_DEV | VAULT_FINAL |
+|---|---|---|---|
+| G1-P1 AUROC (`pi_bio_TMEJ` vs exact-MH) | 0.9325 vs 0.5665 | 0.9429 vs 0.5857 | 0.9167 vs 0.4667 |
+| G2A-P2 Δ (vs exact-MH fraction) | +0.064 | +0.087 | +0.066 |
+| G2A-P1 Δ (vs `id6_count`) | +0.0005 | +0.0005 | +0.0018 |
+
+### Sense & Equation audit (`src/juncmech/{mixture,gapped_mh,tins,stats}.py`, frozen since `86f215c`/`5736167`)
+**Sound, and supports the licensed claims:**
+- Every emission factor is a normalised PMF or Bernoulli. The hurdle-exponential is normalised for s ≥ 1.4. The clipping at s_int ≤ 6 and s_tins ≤ 10 leaves negligible tail mass.
+- `fit_sample_mixture` is a deterministic, monotone-converging fixed-point iteration, so its output is a valid ranking score.
+- The exact-MH tail P(P + Q ≥ m) = (1 + m(1 − p))pᵐ (sum of two iid geometrics) is correct. So is the two-arm extension maximum, 1 − (1 − p)².
+- The TINS Poisson hit approximation counts positions × strands × flank splits. Real-genome shifted-window nulls show it is conservative in the strict regime (about 1.3–1.8% at a nominal 3.16%). It over-calls in nuisance regimes (up to 3.58% on VAL_DEV).
+- `stats.py`:
+  - the paired stratified bootstrap, Holm, BH and the patient-cluster bootstrap are correct;
+  - the one-sided bootstrap p has the valid +1/(B + 1) floor.
+- The licensed claims are rank and contrast claims, so they don't depend on the absolute calibration of π.
+
+**Claim-relevant defects (documentation, not maths; see steer 27):**
+- **E1:** `mixture.py:5` labels component 1 "TMEJ — Pol-theta". The licensed meaning is **alt-EJ / MH-mediated (TMEJ-compatible)**. POLQ-blocked samples still score 0.64–0.73 on VAULT_FINAL.
+- **E2:** `mixture.py:10-11` says the emissions are "calibrated against locus-specific dinucleotide nulls". The emission tables are hand-set; only the MH and TINS surprise features are empirically calibrated.
+- **E3:** the `fit_sample_mixture` docstring says "MAP" weights and "exact finite-sample 95% credible intervals".
+  - The M-step is a posterior-mean update, (n_k + α)/(n + Kα), and α is applied again in `pi_bio`.
+  - The fixed point is neither MAP nor a posterior.
+  - The intervals are plug-in Beta intervals on soft counts, conditional on fixed emissions, and treat junctions as conditionally independent (naive-Bayes factors), which makes them overconfident.
+  - Likewise, the `compute_delta_tmej` docstring says "exact Beta-difference CI"; Δ_TMEJ is uncalibrated (B4).
+- **E4:** a `gapped_mh.py` comment calls `neg_log10_p_interrupted = max(exact, Fisher χ²₄)` "strictly super-uniform under the null".
+  - Taking the larger surprise of two statistics is the smaller p-value, which is anti-conservative.
+  - Fisher's method also assumes independent components.
+  - It is calibrated only empirically, on decoys (strict 2.75% vs 3.16% nominal; nuisance 3.37%).
+  - The mixture uses `interrupted_llr_gain_dinuc`, not this combined score, so no licensed claim depends on it. It must not be described as a calibrated p-value.
+
+### Licensed claim boundaries (all that v0.5.4 may claim)
+- **Family 1:** within-batch technical confirmation, across three splits, that `pi_bio_TMEJ` ranks POLQ-active above POLQ-blocked svCapture samples better than the exact-MH fraction, and that local TINS collapses with POLQ loss.
+  - Not batch, clone or cell-line generalisation: all VAL_DEV and VAULT_FINAL projects occur in DEV.
+  - Absolute collapse of `pi_bio_TMEJ` toward zero failed.
+  - VAULT_FINAL had only 4 blocked samples, 2 of them POLQ_KO.
+- **Family 2:** on short-read PCAWG MAFs, the junction-based TMEJ activity score (`pi_bio_TMEJ × log1p(eff_TMEJ)`) is non-inferior to the ID6 count (margin 0.01 AUROC) for BRCA-biallelic status. The proportion `pi_bio_TMEJ` beats the one-line exact-MH fraction.
+  - No value beyond ID6 was shown, on any split (burden + ID6 LRT: p = 0.016 / 0.48 / 0.90).
+  - `pi_bio_TMEJ` is not non-inferior to `id6_frac`.
+  - The activity score is burden-weighted by construction.
+- **Unmet or retired, and must be reported as such:**
+  - Blueprint Gate 1 absolute collapse.
+  - Gate 2(a) "outperforms ID6".
+  - The orthogonal POLQ-mRNA criterion.
+  - Short-read Δ_TMEJ (uncalibrated; no reversion calls).
+  - Family 3 (G2B-P1 contradicted on VAL_DEV; P2 and P3 inconclusive).
+  - Pooled ecDNA-vs-BFB alt-EJ (compositional).
+- **Not tested at all:** the long-read eccDNA biogenesis aim in the project title.
+
+### AUDIT 3 Steers (final)
+
+**27. [WORDING — before release] Ship an errata or model card correcting E1–E4.** Do this without editing the tagged v0.5.4 code bytes; a later comment-only commit is acceptable if its diff contains no code tokens. Release text must use "alt-EJ / MH-mediated (TMEJ-compatible)", "plug-in conditional intervals" and "empirically calibrated surprise scores", never "Polθ fraction", "exact credible interval" or "calibrated p-value".
+
+**28. [WORDING — preprint] Report the full three-split trajectory and every negative result.**
+- Report every pre-registered endpoint on all three splits, not VAULT_FINAL alone.
+- Include all the unmet and retired items above, with equal prominence to the passes, and the realised sample counts (Gate 1: 36/14, 10/7, 15/4; Gate 2A positives: 29/12/8).
+- Report bootstrap p-values at the floor as bounds (p ≤ 0.001 after Holm), not exact values.
+- Note that the stratified bootstrap with 8 positives (Family 2 on VAULT_FINAL) probably understates uncertainty near the AUROC ceiling (auditor inference).
+- Do not pool splits into one headline AUROC.
+
+**29. [WORDING — preprint/DAR] State the claim boundaries verbatim and don't extrapolate.**
+- The abstract and DAR must not describe the model as a Polθ activity readout in tumours, a clinical BRCA/HRD classifier superior to ID6, a reversion detector, or evidence for ecDNA MMBIR. Each would exceed what Families 1 and 2 license.
+- State the governance honestly: two-speed SANDBOX → confirmatory, three-split pre-registration, external audit, and Family 3 retired.
+
+**30. [WORDING — release] Check data-use terms before any public release of per-sample outputs.**
+- `results/` contains per-donor PCAWG rows and per-patient HMF (AmpliconRepository-derived) rows with pseudonymous IDs.
+- Confirm the redistribution terms for the PCAWG open tier and the HMF-derived AmpliconRepository data before making the repo or supplementary tables public. Not verified by the auditor; inference.
+- If in doubt, release aggregate tables only.
+
+**31. [BLOCKING — before any Hartwig DAR data ingestion] Carry the HMF VAULT_FINAL seal through to DAR data.**
+- The per-cohort seal is keyed on cohort `"hmf_amplicon"` and its 439 `sample_name`s.
+- Hartwig DAR WGS for the same patients would arrive under a new cohort key, and possibly with different pseudonym IDs, bypassing the seal.
+- Before ingestion:
+  - commit an ID crosswalk (DAR ID ↔ AmpliconRepository `sample_name`, or patient-level ID);
+  - extend `SEALED_COHORT_SPLITS` so that any DAR-derived cohort inherits VAULT_FINAL membership for those 439 patients;
+  - add a test asserting a `PermissionError` on them;
+  - freeze any Option B hypothesis on DEV-only data first.
+- Otherwise the only clean held-out test for Option B is lost silently.
+
+### AUDIT 3 scope
+- **Read by auditor (full):**
+  - `docs/audit/HANDOFF_AUDIT_3.md`, `docs/PREREG_VAULT_FINAL.md`, `LAB_NOTEBOOK.md` Entries 007–008
+  - `src/juncmech/mixture.py`
+  - `git diff fc6ccfc a8b351c -- src/juncmech/splits.py tests/ scripts/evaluate_prereg_val_dev.py`
+- **Read by auditor (partial):**
+  - `AUDIT_STATE.md` (status block, lines 8–16).
+  - `src/juncmech/gapped_mh.py` lines 255–305, plus grep of all equations.
+  - `src/juncmech/tins.py` lines 215–240 and 360–400, plus grep of all equations.
+  - `src/juncmech/stats.py`: not re-read; read in full in Pass 2 and unchanged since `21d8b70`.
+- **Analysed programmatically:**
+  - `results/prereg_eval_{dev,val_dev,vault_final}.json`
+  - `results/gate1/gate1_per_sample_{vault_final,dev}.tsv`
+  - `results/gate2a/gate2a_per_tumor_{dev,val_dev,vault_final}.tsv`
+  - `docs/audit/AUDIT_LOG.md` commit diff
+  - `splits/hmf_amplicon_splits.tsv` (VAULT_FINAL IDs only) and split SHA256s
+  - A recursive text scan of `results/`
+- **Not read:**
+  - `CLAUDE.md` (charter already in context).
+  - `results/PREREG_EVAL_VAULT_FINAL.md` (its source JSON was verified instead).
+  - `results/gate1/{GATE1_REPORT_VAULT_FINAL.md,gate1_summary_vault_final.json}` and `results/gate2a/{GATE2A_REPORT_VAULT_FINAL.md,gate2a_summary_vault_final.json}`.
+  - The rest of `gapped_mh.py` (arm extraction and bulge scan) and of `tins.py` (the exact scan and substring search). Their behaviour was validated empirically in Passes 1–2 through the coordinate checks and nulls.
+  - `coords.py` and `tracks.py` (read in Pass 1, unchanged).
+  - `README.md`, `docs/SCIENTIFIC_BLUEPRINT.md` and `AGENTS.md` (not re-read).
+- **Data touched:**
+  - Result files only.
+  - No HMF VAULT_FINAL rows, and no raw cohort data.
+  - No pipeline code edited. Nothing written to the repo except this log entry.
+  - A tracked-file secrets grep found only false positives (decimal numbers in data columns).
+- **Inference:**
+  - Run-time working-tree equivalence.
+  - Bootstrap undercoverage at 8 positives.
+  - Data-use terms (steer 30).
+  - DAR pseudonym mapping (steer 31).

@@ -1,20 +1,20 @@
 # Audit State & Mode Ledger (`AUDIT_STATE.md`) — `eccdna_investigation` (`juncmech`)
 
 > **Governance Mode:** Two-Speed `SANDBOX` → Builder-Submitted `CONFIRMATORY` (`AGENTS.md` §3 — Zero Mechanical `500-LOC` `AUDIT_DEBT` Halts).
-> **Last Updated:** 2026-12-04 (Single-shot `VAULT_FINAL` confirmation executed on Families 1 & 2 (`v0.5.4`): **Family 1 = `PASS` (`AUROC 0.9167 vs 0.4667, Holm p = 0.0280`)**, **Family 2 = `PASS` (`NI vs ID6 p = 0.0010; vs exact-MH +0.0656, p = 0.0010`)**; **`HMF VAULT_FINAL` remains physically sealed**; submitted for `AUDIT 3` via `docs/audit/HANDOFF_AUDIT_3.md`.)
+> **Last Updated:** 2026-12-04 (**`AUDIT 3` CLEARED `v0.5.4` (`c966359`)** for release, preprint, and Hartwig DAR within licensed claim boundaries (`docs/MODEL_CARD.md`); **`HMF VAULT_FINAL` (`439` patients) remains physically sealed** for Option B `SANDBOX` development.)
 
 ---
 
 ## Current Status
-- **Project:** `eccdna_investigation` (`juncmech`) — Probabilistic Per-Junction DNA Repair-Pathway Deconvolution (Pol$\theta$/TMEJ active-right-now readout + cancer `ecDNA` amplicon SVs + long-read `eccDNA` biogenesis)
-- **Active Governance Mode:** **`Mode B — CONFIRMATORY — AWAITING AUDIT (AUDIT 3 — VAULT_FINAL Confirmation + Sense & Equation Audit)`**
-- **Frozen Model Commit:** `ce2cb2d` / prep `a8b351c` (`mixture.py`, `gapped_mh.py`, `tins.py` byte-identical to `86f215c`; `gate1`/`gate2a` scripts unchanged since `ce2cb2d`)
+- **Project:** `eccdna_investigation` (`juncmech`) — Probabilistic Per-Junction DNA Repair-Pathway Deconvolution (`v0.5.4` `AUDIT 3` CLEARED)
+- **Active Governance Mode:** **`AUDIT 3 CLEARED (v0.5.4 tagged)` → Entering `Mode A — SANDBOX (Option B on DEV Only; HMF VAULT_FINAL Sealed)`**
+- **Cleared Release Tag:** `v0.5.4` (code commit `c966359`, model card & errata in `docs/MODEL_CARD.md`; `mixture.py`, `gapped_mh.py`, `tins.py` byte-identical since `86f215c`)
 - **Held-Out Vaults (Per-Cohort Sealing, Steer 24):**
   - `VAL_DEV` = SPENT & VERIFIED (`AUDIT 2` CLEARED)
-  - `Gate 1` (`30` samples) & `PCAWG` (`516` donors) `VAULT_FINAL` = SPENT (`AUDIT 3` submitted)
-  - **`HMF AmpliconRepository` `VAULT_FINAL` (`439` patients) = PHYSICALLY SEALED & UNTOUCHED** (reserved for future Option B `ecDNA` work)
+  - `Gate 1` (`30` samples) & `PCAWG` (`516` donors) `VAULT_FINAL` = SPENT & CONFIRMED (`AUDIT 3` CLEARED)
+  - **`HMF AmpliconRepository` `VAULT_FINAL` (`439` patients) = PHYSICALLY SEALED & UNTOUCHED** (sole clean held-out test reserved for Option B)
 - **Compute Target:** Local WSL2 (`<= 12T × 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch).
-- **Open Claude Fable Steers:** `NONE` (`AUDIT 3` submitted)
+- **Open Claude Fable Steers:** `Steer 31 [BLOCKING — PRE-DAR]` (must carry 439-patient `HMF VAULT_FINAL` seal into any future Hartwig DAR ingestion via ID crosswalk); Steers `27–30` documented in `docs/MODEL_CARD.md`.
 
 ---
 
@@ -27,7 +27,7 @@
 | **`Gate 2` (`SANDBOX` `DEV`)** | Open Pan-Cancer PCAWG (`DEV`) + HMF `AmpliconRepository` (`DEV`) | `CALIBRATED & PREREGISTERED (DEV)` | `ce2cb2d` | `results/gate2a/GATE2A_REPORT.md`, `results/gate2b/GATE2B_REPORT.md` |
 | **`AUDIT 1` (`CONFIRMATORY`)** | Frozen `DEV` candidate deep audit by Claude Fable | `CLEARED` | `ce2cb2d` | `docs/audit/HANDOFF_AUDIT_1_PASS3.md`, `results/PREREG_EVAL_DEV.md` |
 | **`AUDIT 2` (`CONFIRMATORY`)** | Frozen `VAL_DEV` replication verification (`Family 1 PASS, Family 2 PASS, Family 3 FAIL / retired`) | `CLEARED` | `fc6ccfc` | `docs/audit/HANDOFF_AUDIT_2.md`, `results/PREREG_EVAL_VAL_DEV.md` |
-| **`AUDIT 3` (`CONFIRMATORY`)** | Single-shot `VAULT_FINAL` confirmation on **Families 1 & 2 (`PASS` on both)** (`HMF VAULT_FINAL` kept sealed) + Sense & Equation audit | `AWAITING AUDIT` | `v0.5.4` (pending hash) | `docs/audit/HANDOFF_AUDIT_3.md`, `results/PREREG_EVAL_VAULT_FINAL.md` |
+| **`AUDIT 3` (`CONFIRMATORY`)** | Single-shot `VAULT_FINAL` confirmation on **Families 1 & 2 (`PASS` on both)** (`HMF VAULT_FINAL` kept sealed) + Sense & Equation audit | **`CLEARED`** | `c966359` (`v0.5.4`) | `docs/MODEL_CARD.md`, `docs/audit/HANDOFF_AUDIT_3.md`, `results/PREREG_EVAL_VAULT_FINAL.md` |
 
 ---
 
@@ -46,5 +46,8 @@
 | 8 | 1 | `[BLOCKING]` | Verify 4,725 interchromosomal HMF coords; commit guard-first PCAWG amplicon & RNA provenance scripts; fix `DATA_INVENTORY.md` (`790 DEV` RNA cols) | `VERIFIED CLOSED (PASS 2)` | `21d8b70` |
 | 9–14 | 1 | `[WORDING]` | Pass 1 wording steers (`W9–W14`) | `VERIFIED CLOSED (PASS 2; #18)` | `21d8b70` |
 | 15–20 | 2 | `[BLOCKING]` / `[WORDING]` | Pass 2 steers (`15–20`: executable evaluator, Gate 2A/2B pivots, chance-null/estimand/margin wording) | `VERIFIED CLOSED (PASS 3)` | `5736167` |
-| 21 | 3 | `[BLOCKING]` | Add expected `VAL_DEV` power per family in `PREREG_VAL_DEV.md` & replace "falsified" with "not replicated (inconclusive at expected power X)" / "contradicted" rule | `CLOSED (AUTO-CLEARANCE)` | `v0.5.1` |
-| 22 | 3 | `[BLOCKING]` | Delete hard-coded penalised LRT significance sentence in `gate2a_pcawg_deconvolution.py` & `GATE2A_REPORT.md`; retitle `GATE2B_REPORT.md` §2 exploratory 16-test BH | `CLOSED (AUTO-CLEARANCE)` | `v0.5.1` |
+| 21 | 3 | `[BLOCKING]` | Add expected `VAL_DEV` power per family in `PREREG_VAL_DEV.md` & replace "falsified" with "not replicated (inconclusive at expected power X)" / "contradicted" rule | `VERIFIED CLOSED (AUDIT 2)` | `ce2cb2d` |
+| 22 | 3 | `[BLOCKING]` | Delete hard-coded penalised LRT significance sentence in `gate2a_pcawg_deconvolution.py` & `GATE2A_REPORT.md`; retitle `GATE2B_REPORT.md` §2 exploratory 16-test BH | `VERIFIED CLOSED (AUDIT 2)` | `ce2cb2d` |
+| 23–26 | A2 | `[BLOCKING]` / `[WORDING]` | `PREREG_VAULT_FINAL.md`, per-cohort seal keeping `HMF VAULT_FINAL` sealed, `--families 1,2`, Entry 007 corrections | `VERIFIED CLOSED (AUDIT 3)` | `a8b351c` |
+| 27–30 | A3 | `[WORDING]` | `docs/MODEL_CARD.md` (docstring errata `E1–E4` preserving `v0.5.4` code bytes, 3-split trajectory, licensed claim boundaries, data-use notice) | `ADDRESSED` | `v0.5.4` |
+| 31 | A3 | `[BLOCKING — PRE-DAR]` | Carry 439-patient `HMF VAULT_FINAL` seal into any future Hartwig DAR ingestion via ID crosswalk + `PermissionError` unit test | `OPEN (PRE-DAR GATE)` | — |
