@@ -1,18 +1,18 @@
 # Audit State & Mode Ledger (`AUDIT_STATE.md`) — `eccdna_investigation` (`juncmech`)
 
 > **Governance Mode:** Two-Speed `SANDBOX` → Builder-Submitted `CONFIRMATORY` (`AGENTS.md` §3 — Zero Mechanical `500-LOC` `AUDIT_DEBT` Halts).
-> **Last Updated:** 2026-12-04 (**`AUDIT 4` AUTOMATICALLY CLEARED** `HMF VAULT_FINAL` unseal per Steers `32–34`; executing byte-identical `DEV` check + single-shot `HMF VAULT_FINAL` run at frozen `v0.6.0`.)
+> **Last Updated:** 2026-12-04 (**`v0.6.1` Option B (`Family 4`) CONFIRMED ON `HMF VAULT_FINAL` (`PASS` on both `OB-P1` and `OB-P2`)** under `AUDIT 4` automatic clearance; `v0.5.4` Families 1 & 2 remain `AUDIT 3` CLEARED. All HMF holdouts are now spent; `Steer 31` remains `[BLOCKING — PRE-DAR]`.)
 
 ---
 
 ## Current Status
-- **Project:** `eccdna_investigation` (`juncmech`) — Probabilistic Per-Junction DNA Repair-Pathway Deconvolution (`v0.5.4` `AUDIT 3` CLEARED; `v0.6.0` Option B `AUDIT 4` Automatically Cleared for Single-Shot `HMF VAULT_FINAL`)
-- **Active Governance Mode:** **`CONFIRMATORY — EXECUTING SINGLE-SHOT HMF VAULT_FINAL (AUDIT 4 Automatic Clearance, Steers 32–34)`**
-- **Cleared Release Tag:** `v0.5.4` (code commit `c966359`, model card & errata in `docs/MODEL_CARD.md`; `mixture.py`, `gapped_mh.py`, `tins.py` byte-identical since `86f215c`)
-- **Held-Out Vaults (Per-Cohort Sealing, Steer 24):**
+- **Project:** `eccdna_investigation` (`juncmech`) — Probabilistic Per-Junction DNA Repair-Pathway Deconvolution (`v0.5.4` Families 1 & 2 `AUDIT 3` CLEARED; `v0.6.1` Option B Family 4 `CONFIRMED PASS` on `HMF VAULT_FINAL`)
+- **Active Governance Mode:** **`CONFIRMATORY COMPLETE (v0.5.4 Families 1–2 & v0.6.1 Family 4 Confirmed on VAULT_FINAL)`**
+- **Cleared Release Tags:** `v0.5.4` (`17265f5`, `docs/MODEL_CARD.md`) + `v0.6.1` (`Option B Family 4`, `docs/audit/HANDOFF_OPTIONB_VAULT_FINAL.md`)
+- **Held-Out Vaults:**
   - `VAL_DEV` = SPENT & VERIFIED (`AUDIT 2` CLEARED)
   - `Gate 1` (`30` samples) & `PCAWG` (`516` donors) `VAULT_FINAL` = SPENT & CONFIRMED (`AUDIT 3` CLEARED)
-  - **`HMF AmpliconRepository` `VAULT_FINAL` (`439` patients) = UNSEALED FOR SINGLE-SHOT OPTION B EXECUTION (`AUDIT 4` Steer 34)** (no sealed HMF holdout remains after this run; Steer 31 crosswalk remains mandatory pre-DAR)
+  - **`HMF AmpliconRepository` `VAULT_FINAL` (`439` patients) = SPENT & CONFIRMED (`PASS` on Family 4, `AUDIT 4` Steer 34)** (no sealed HMF holdout remains; Steer 31 crosswalk mandatory pre-DAR)
 - **Compute Target:** Local WSL2 (`<= 12T × 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch).
 - **Open Claude Fable Steers:** `Steer 31 [BLOCKING — PRE-DAR]` (must carry 439-patient `HMF VAULT_FINAL` seal into any future Hartwig DAR ingestion via ID crosswalk); Steers `27–30` documented in `docs/MODEL_CARD.md`.
 
@@ -28,7 +28,7 @@
 | **`AUDIT 1` (`CONFIRMATORY`)** | Frozen `DEV` candidate deep audit by Claude Fable | `CLEARED` | `ce2cb2d` | `docs/audit/HANDOFF_AUDIT_1_PASS3.md`, `results/PREREG_EVAL_DEV.md` |
 | **`AUDIT 2` (`CONFIRMATORY`)** | Frozen `VAL_DEV` replication verification (`Family 1 PASS, Family 2 PASS, Family 3 FAIL / retired`) | `CLEARED` | `fc6ccfc` | `docs/audit/HANDOFF_AUDIT_2.md`, `results/PREREG_EVAL_VAL_DEV.md` |
 | **`AUDIT 3` (`CONFIRMATORY`)** | Single-shot `VAULT_FINAL` confirmation on **Families 1 & 2 (`PASS` on both)** (`HMF VAULT_FINAL` kept sealed) + Sense & Equation audit | **`CLEARED`** | `c966359` (`v0.5.4`) | `docs/MODEL_CARD.md`, `docs/audit/HANDOFF_AUDIT_3.md`, `results/PREREG_EVAL_VAULT_FINAL.md` |
-| **`Option B` (`Family 4` Pre-Unseal)** | Direct Intra-Amplicon Distant-Template `MMBIR` (`HMF DEV` frozen -> `HMF VAULT_FINAL` pre-registered) | **`CLEARED (AUTOMATIC, Steers 32–34)`** | `edc1faf` (`v0.6.0`) | `docs/PREREG_OPTIONB_HMF_VAULT_FINAL.md`, `docs/audit/HANDOFF_OPTIONB_PREUNSEAL.md`, `docs/audit/AUDIT_LOG.md` |
+| **`Option B` (`Family 4` `HMF VAULT_FINAL`)** | Single-shot confirmation on `439` virgin `HMF VAULT_FINAL` patients (`OB-P1` & `OB-P2` both **`PASS`**, Holm `m = 2`) | **`CONFIRMED PASS`** | `v0.6.1` | `docs/audit/HANDOFF_OPTIONB_VAULT_FINAL.md`, `results/optionb_mmbir/OPTIONB_MMBIR_REPORT_VAULT_FINAL.md` |
 
 ---
 
@@ -54,4 +54,4 @@
 | 31 | A3 | `[BLOCKING — PRE-DAR]` | Carry 439-patient `HMF VAULT_FINAL` seal into any future Hartwig DAR ingestion via ID crosswalk + `PermissionError` unit test | `OPEN (PRE-DAR GATE)` | — |
 | 32 | A4 | `[BLOCKING — PRE-UNSEAL]` | Add licensed claim boundary + 5 non-licensed exclusions to `PREREG_OPTIONB_HMF_VAULT_FINAL.md` + Entry 009 erratum as Entry 011 | `SATISFIED (UNSEAL COMMIT)` | `v0.6.0-unseal` |
 | 33 | A4 | `[WORDING — PRE-UNSEAL]` | Align `PREREG_OPTIONB_HMF_VAULT_FINAL.md` verbatim with frozen code (`(a)-(h)`: `bg_sample`, no fallback, 5 Mb lexicographic cap, `1,314` DEV, manual §5.4, 2-dp ratio, VAL_DEV director's choice, 77.4% shrinkage power) | `SATISFIED (UNSEAL COMMIT)` | `v0.6.0-unseal` |
-| 34 | A4 | `[WORDING — UNSEAL]` | Automatic clearance conditions `(i)-(iv)`: diff limited to seal tuple + test + Steers 32–33 + notebook/state; byte-identical `DEV` rerun; single-shot `VAULT_FINAL` unedited commit + mandatory handoff fields | `IN PROGRESS` | `v0.6.0-unseal` |
+| 34 | A4 | `[WORDING — UNSEAL]` | Automatic clearance conditions `(i)-(iv)`: diff limited to seal tuple + test + Steers 32–33 + notebook/state; byte-identical `DEV` rerun; single-shot `VAULT_FINAL` unedited commit + mandatory handoff fields | `SATISFIED` | `v0.6.1` |

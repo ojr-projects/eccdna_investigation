@@ -184,6 +184,18 @@
 
 ---
 
+## Entry 012 — 2026-12-04 — v0.6.1 — Option B (`Family 4`) Single-Shot `HMF VAULT_FINAL` Confirmation (`PASS`)
+- **Execution (`809e3d4`):**
+  - **Steer 34(iii):** Re-ran `--split DEV` at unseal commit `809e3d4` → **0-byte diff** (`DEV_BYTE_IDENTICAL_OK`).
+  - **Steer 34(iv):** Executed single-shot `python -u scripts/optionb_amplicon_mmbir_dev.py --split VAULT_FINAL` on the `439` virgin `HMF VAULT_FINAL` patients (`149` patients with `310` eligible non-tandem, non-local insertions `>= 12 bp` across `194` amplicons). All three outputs committed unedited.
+- **Confirmatory Verdict (`results/optionb_mmbir/optionb_mmbir_summary_vault_final.json`):** **`PASS`** (`Holm m = 2`, `FWER α = 0.05`):
+  - **`OB-P1` (Non-local `> 100 bp`):** Own **`6.45%`** (`20 / 310`) vs Decoy **`1.29%`** (`4 / 310`), ratio **`5.00×`**, `Δ = +5.16%` (`[2.69, 7.79]%`), **`Holm p ≤ 0.001`** (`0.0009995`), patient-weighted paired Wilcoxon `p = 3.84e-04` (`+6.70%`, concordant) → **`PASS`**.
+  - **`OB-P2` (Long-range `> 10 kb` or inter-chrom):** Own **`4.52%`** (`14 / 310`) vs Decoy **`1.29%`** (`4 / 310`), ratio **`3.50×`**, `Δ = +3.23%` (`[0.98, 5.54]%`), **`Holm p = 0.0025`**, patient-weighted paired Wilcoxon `p = 0.00688` (`+3.91%`, concordant) → **`PASS`**.
+- **Diagnostics:** Searchable-space strict `M50==1.0 & non-RM` parity **`1.004×`** junction-weighted (`46.96%` vs `46.77%`) / `1.0106×` unique-amplicon (well below `1.15×` flag); oracle-fail decoy inflation **`12.8×`** (`1.29% → 16.45%`); distance bins `{101bp_to_1kb: 4, 1kb_to_10kb: 2, 10kb_to_100kb: 4, gt_100kb_same_chrom: 8, inter_chrom_on_amplicon: 2}`.
+- **Licensed Claim & Handoff:** Full Steer 32 licensed claim boundaries & Steer 34 mandatory diagnostics documented in [`docs/audit/HANDOFF_OPTIONB_VAULT_FINAL.md`](docs/audit/HANDOFF_OPTIONB_VAULT_FINAL.md). No sealed HMF holdout remains (`Steer 31` pre-DAR crosswalk remains open).
+
+---
+
 *(Template for future entries)*
 ```markdown
 ## Entry NNN — YYYY-MM-DD — v0.X — Short Descriptive Title

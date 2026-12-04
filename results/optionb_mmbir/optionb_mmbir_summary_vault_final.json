@@ -1,0 +1,252 @@
+{
+  "split": "VAULT_FINAL_ONLY",
+  "min_ins_len": 12,
+  "n_nonlocal_ins_tested": 310,
+  "n_patients_tested": 149,
+  "own_vs_decoy_parity": {
+    "junction_weighted": {
+      "own_total_bp": 1095801608,
+      "dec_total_bp": 1095801608,
+      "own_nonN_frac": 0.99299,
+      "dec_nonN_frac": 0.9999,
+      "own_gc_frac": 0.42499,
+      "dec_gc_frac": 0.4126,
+      "own_m50_frac": 0.82789,
+      "dec_m50_frac": 0.84415,
+      "own_strict_m50_non_rmsk_frac": 0.4696,
+      "dec_strict_m50_non_rmsk_frac": 0.46774,
+      "strict_bp_ratio_own_over_decoy": 1.004
+    },
+    "unique_amplicons": {
+      "own_total_bp": 627473597,
+      "dec_total_bp": 627473597,
+      "own_nonN_frac": 0.99497,
+      "dec_nonN_frac": 0.99982,
+      "own_gc_frac": 0.42578,
+      "dec_gc_frac": 0.4122,
+      "own_m50_frac": 0.82781,
+      "dec_m50_frac": 0.84071,
+      "own_strict_m50_non_rmsk_frac": 0.46827,
+      "dec_strict_m50_non_rmsk_frac": 0.46335,
+      "strict_bp_ratio_own_over_decoy": 1.0106
+    },
+    "n_unique_amplicons": 194
+  },
+  "prereg_primary_endpoints": {
+    "multiplicity": "Holm-Bonferroni across m = 2 (FWER alpha = 0.05)",
+    "OB-P1_all_distant_gt100bp": {
+      "n_junctions": 310,
+      "n_patients": 149,
+      "n_own_hits": 20,
+      "n_dec_hits": 4,
+      "rate_own_pct": 6.45,
+      "rate_dec_pct": 1.29,
+      "ratio": 5.0,
+      "diff_pct": 5.16,
+      "diff_ci95_pct": [
+        2.69,
+        7.79
+      ],
+      "p_one_sided_boot": 0.00049975,
+      "patient_weighted_mean_diff_pct": 6.7,
+      "patient_weighted_wilcoxon_p": 0.00038402,
+      "holm_p": 0.0009995,
+      "pass": true,
+      "patient_weighted_concordant": true
+    },
+    "OB-P2_longrange_gt10kb_or_interchrom": {
+      "n_junctions": 310,
+      "n_patients": 149,
+      "n_own_hits": 14,
+      "n_dec_hits": 4,
+      "rate_own_pct": 4.52,
+      "rate_dec_pct": 1.29,
+      "ratio": 3.5,
+      "diff_pct": 3.23,
+      "diff_ci95_pct": [
+        0.98,
+        5.54
+      ],
+      "p_one_sided_boot": 0.0024988,
+      "patient_weighted_mean_diff_pct": 3.91,
+      "patient_weighted_wilcoxon_p": 0.0068794,
+      "holm_p": 0.0024988,
+      "pass": true,
+      "patient_weighted_concordant": true
+    },
+    "overall_pass": true
+  },
+  "verified_strict_hit_ge20_distance_bins": {
+    "101bp_to_1kb": 4,
+    "inter_chrom_on_amplicon": 2,
+    "1kb_to_10kb": 2,
+    "10kb_to_100kb": 4,
+    "gt_100kb_same_chrom": 8
+  },
+  "verified_strict_hit_ge20_strands": {
+    "direct": 12,
+    "inverted": 8
+  },
+  "groups": {
+    "ALL__any": {
+      "n": 310,
+      "own_unmasked_ge20_pct": 26.77,
+      "dec_unmasked_ge20_pct": 16.45,
+      "own_strict_ge20_pct": 6.45,
+      "own_strict_ge20_wilson95": [
+        4.21,
+        9.75
+      ],
+      "dec_strict_ge20_pct": 1.29,
+      "dec_strict_ge20_wilson95": [
+        0.5,
+        3.27
+      ],
+      "ratio_strict_ge20": 5.0
+    },
+    "ALL__nuisance_brk": {
+      "n": 246,
+      "own_unmasked_ge20_pct": 24.8,
+      "dec_unmasked_ge20_pct": 15.85,
+      "own_strict_ge20_pct": 4.07,
+      "own_strict_ge20_wilson95": [
+        2.22,
+        7.32
+      ],
+      "dec_strict_ge20_pct": 0.81,
+      "dec_strict_ge20_wilson95": [
+        0.22,
+        2.92
+      ],
+      "ratio_strict_ge20": 5.0
+    },
+    "ALL__strict_brk": {
+      "n": 64,
+      "own_unmasked_ge20_pct": 34.38,
+      "dec_unmasked_ge20_pct": 18.75,
+      "own_strict_ge20_pct": 15.62,
+      "own_strict_ge20_wilson95": [
+        8.71,
+        26.43
+      ],
+      "dec_strict_ge20_pct": 3.12,
+      "dec_strict_ge20_wilson95": [
+        0.86,
+        10.7
+      ],
+      "ratio_strict_ge20": 5.0
+    },
+    "BFB__any": {
+      "n": 24,
+      "own_unmasked_ge20_pct": 50.0,
+      "dec_unmasked_ge20_pct": 25.0,
+      "own_strict_ge20_pct": 12.5,
+      "own_strict_ge20_wilson95": [
+        4.34,
+        31.0
+      ],
+      "dec_strict_ge20_pct": 0.0,
+      "dec_strict_ge20_wilson95": [
+        0.0,
+        13.8
+      ],
+      "ratio_strict_ge20": null
+    },
+    "Complex-non-cyclic__any": {
+      "n": 43,
+      "own_unmasked_ge20_pct": 27.91,
+      "dec_unmasked_ge20_pct": 20.93,
+      "own_strict_ge20_pct": 2.33,
+      "own_strict_ge20_wilson95": [
+        0.41,
+        12.06
+      ],
+      "dec_strict_ge20_pct": 0.0,
+      "dec_strict_ge20_wilson95": [
+        0.0,
+        8.2
+      ],
+      "ratio_strict_ge20": null
+    },
+    "FAN__any": {
+      "n": 112,
+      "own_unmasked_ge20_pct": 16.96,
+      "dec_unmasked_ge20_pct": 11.61,
+      "own_strict_ge20_pct": 4.46,
+      "own_strict_ge20_wilson95": [
+        1.92,
+        10.03
+      ],
+      "dec_strict_ge20_pct": 0.0,
+      "dec_strict_ge20_wilson95": [
+        0.0,
+        3.32
+      ],
+      "ratio_strict_ge20": null
+    },
+    "Linear__any": {
+      "n": 18,
+      "own_unmasked_ge20_pct": 22.22,
+      "dec_unmasked_ge20_pct": 11.11,
+      "own_strict_ge20_pct": 0.0,
+      "own_strict_ge20_wilson95": [
+        0.0,
+        17.59
+      ],
+      "dec_strict_ge20_pct": 0.0,
+      "dec_strict_ge20_wilson95": [
+        0.0,
+        17.59
+      ],
+      "ratio_strict_ge20": null
+    },
+    "Multi_overlap__any": {
+      "n": 3,
+      "own_unmasked_ge20_pct": 33.33,
+      "dec_unmasked_ge20_pct": 33.33,
+      "own_strict_ge20_pct": 33.33,
+      "own_strict_ge20_wilson95": [
+        6.15,
+        79.23
+      ],
+      "dec_strict_ge20_pct": 0.0,
+      "dec_strict_ge20_wilson95": [
+        0.0,
+        56.15
+      ],
+      "ratio_strict_ge20": null
+    },
+    "Other_or_None__any": {
+      "n": 63,
+      "own_unmasked_ge20_pct": 31.75,
+      "dec_unmasked_ge20_pct": 17.46,
+      "own_strict_ge20_pct": 7.94,
+      "own_strict_ge20_wilson95": [
+        3.44,
+        17.27
+      ],
+      "dec_strict_ge20_pct": 3.17,
+      "dec_strict_ge20_wilson95": [
+        0.87,
+        10.86
+      ],
+      "ratio_strict_ge20": 2.5
+    },
+    "ecDNA__any": {
+      "n": 47,
+      "own_unmasked_ge20_pct": 31.91,
+      "dec_unmasked_ge20_pct": 19.15,
+      "own_strict_ge20_pct": 10.64,
+      "own_strict_ge20_wilson95": [
+        4.63,
+        22.59
+      ],
+      "dec_strict_ge20_pct": 4.26,
+      "dec_strict_ge20_wilson95": [
+        1.17,
+        14.25
+      ],
+      "ratio_strict_ge20": 2.5
+    }
+  }
+}
