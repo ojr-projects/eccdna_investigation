@@ -4,61 +4,116 @@
   "non_dev_files_skipped": 3211,
   "imprecise_skipped": 15250,
   "intrachrom_checked": 18604,
-  "interchrom_not_in_stream": 4725,
+  "interchrom_checked": 4725,
+  "total_checked": 23329,
   "by_orientation": {
     "++": {
       "checked": 4458,
       "blunt_reported": 718,
       "blunt_exact_0": 718,
       "mh_reported": 2937,
-      "mh_exact_noshift": 431,
-      "mh_ge_noshift": 650,
       "mh_exact_shift_hl": 2877,
       "mh_ge_shift_hl": 2880,
+      "mh_ge_noshift": 650,
       "mh_strand_checked": 576,
-      "mh_strand_canonical_exact": 282,
-      "mh_strand_rc_exact": 293
+      "mh_strand_rc_exact": 293,
+      "mh_exact_noshift": 431,
+      "mh_strand_canonical_exact": 282
     },
     "+-": {
       "checked": 6080,
       "mh_reported": 4070,
       "mh_exact_shift_hl": 3835,
       "mh_ge_shift_hl": 3865,
-      "blunt_reported": 919,
-      "blunt_exact_0": 919,
+      "mh_ge_noshift": 701,
       "mh_strand_checked": 1339,
       "mh_strand_canonical_exact": 1324,
-      "mh_exact_noshift": 492,
-      "mh_ge_noshift": 701
+      "blunt_reported": 919,
+      "blunt_exact_0": 919,
+      "mh_exact_noshift": 492
     },
     "-+": {
       "checked": 3594,
-      "blunt_reported": 680,
-      "blunt_exact_0": 680,
       "mh_reported": 2225,
-      "mh_strand_checked": 372,
-      "mh_strand_canonical_exact": 370,
       "mh_exact_shift_hl": 2153,
       "mh_ge_shift_hl": 2162,
       "mh_exact_noshift": 350,
-      "mh_ge_noshift": 523
+      "mh_ge_noshift": 523,
+      "mh_strand_checked": 372,
+      "mh_strand_canonical_exact": 370,
+      "blunt_reported": 680,
+      "blunt_exact_0": 680
     },
     "--": {
       "checked": 4472,
-      "mh_reported": 2910,
-      "mh_strand_checked": 556,
-      "mh_strand_rc_exact": 294,
-      "mh_exact_shift_hl": 2859,
-      "mh_ge_shift_hl": 2863,
       "blunt_reported": 707,
       "blunt_exact_0": 707,
+      "mh_reported": 2910,
       "mh_exact_noshift": 434,
       "mh_ge_noshift": 640,
-      "mh_strand_canonical_exact": 262
+      "mh_exact_shift_hl": 2859,
+      "mh_ge_shift_hl": 2863,
+      "mh_strand_checked": 556,
+      "mh_strand_canonical_exact": 262,
+      "mh_strand_rc_exact": 294
+    }
+  },
+  "by_orientation_interchrom": {
+    "++": {
+      "checked": 1102,
+      "blunt_reported": 205,
+      "blunt_exact_0": 205,
+      "mh_reported": 669,
+      "mh_exact_shift_hl": 627,
+      "mh_ge_shift_hl": 627,
+      "mh_strand_checked": 101,
+      "mh_strand_canonical_exact": 47,
+      "mh_exact_noshift": 126,
+      "mh_ge_noshift": 181,
+      "mh_strand_rc_exact": 53
+    },
+    "+-": {
+      "checked": 1169,
+      "mh_reported": 690,
+      "mh_strand_checked": 112,
+      "mh_strand_canonical_exact": 111,
+      "mh_exact_shift_hl": 664,
+      "mh_ge_shift_hl": 667,
+      "blunt_reported": 209,
+      "blunt_exact_0": 209,
+      "mh_exact_noshift": 125,
+      "mh_ge_noshift": 185
+    },
+    "-+": {
+      "checked": 1240,
+      "mh_reported": 746,
+      "mh_exact_shift_hl": 675,
+      "mh_ge_shift_hl": 676,
+      "mh_strand_checked": 114,
+      "mh_strand_canonical_exact": 113,
+      "mh_ge_noshift": 169,
+      "mh_exact_noshift": 108,
+      "blunt_reported": 218,
+      "blunt_exact_0": 218
+    },
+    "--": {
+      "checked": 1214,
+      "mh_reported": 738,
+      "mh_ge_noshift": 180,
+      "mh_exact_shift_hl": 699,
+      "mh_ge_shift_hl": 699,
+      "blunt_reported": 223,
+      "blunt_exact_0": 223,
+      "mh_exact_noshift": 112,
+      "mh_strand_checked": 100,
+      "mh_strand_rc_exact": 46,
+      "mh_strand_canonical_exact": 54
     }
   },
   "ins_checks": {
-    "total_ins": 3438,
-    "len_eq_abs_hl": 3438
+    "total_ins": 4465,
+    "inter_ins": 1027,
+    "len_eq_abs_hl": 4465,
+    "intra_ins": 3438
   }
 }

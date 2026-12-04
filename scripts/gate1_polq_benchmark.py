@@ -14,6 +14,7 @@ Safeguards enforced:
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import warnings
@@ -25,7 +26,10 @@ import numpy as np
 import pandas as pd
 import rdata
 from scipy.stats import mannwhitneyu
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 from juncmech.coords import flank_kmer_diversity, iter_fasta_chroms, normalize_chrom
 from juncmech.gapped_mh import extract_breakend_arms, score_canonical_mh
@@ -38,6 +42,7 @@ from juncmech.mixture import (
     score_junction_posteriors_fixed_prior,
 )
 from juncmech.splits import load_gate1_split_guard
+from juncmech.stats import paired_bootstrap_delta_auroc, wilson_ci
 from juncmech.tins import scan_breakend_tins
 from juncmech.tracks import (
     IntervalIndex,
@@ -74,12 +79,13 @@ def run_cfs_decoy_mh_null_calibration(
     rmsk_lc: IntervalIndex,
     n_pairs: int = 4000,
 ) -> dict[str, object]:
-    """Real-genome CFS decoy breakend calibration & oracle-fail proof for exact + interrupted MH."""
+    """Real-genome CFS decoy breakend calibration & oracle-fail proof for exact + interrupted MH (excl. chr18-20)."""
     rng = np.random.default_rng([20261204, 101])
     regions = [
         (normalize_chrom(str(r.chrom)), int(r.regionStart), int(r.regionEnd))
         for r in targets_df.itertuples(index=False)
         if int(r.regionEnd) - int(r.regionStart) > 1000
+        and normalize_chrom(str(r.chrom)) not in ("chr18", "chr19", "chr20")
     ]
 
     results = {}
@@ -88,6 +94,7 @@ def run_cfs_decoy_mh_null_calibration(
         d_ex_ge15 = d_ex_ge20 = 0
         u_int_ge15 = u_int_ge20 = 0
         d_int_ge15 = d_int_ge20 = 0
+        hurdle_ge14 = 0
         p1_vals = []
         drawn = 0
         attempts = 0
@@ -134,6 +141,8 @@ def run_cfs_decoy_mh_null_calibration(
                 d_int_ge15 += 1
             if f.neg_log10_p_interrupted_dinuc >= 2.0:
                 d_int_ge20 += 1
+            if f.interrupted_llr_gain_dinuc >= 1.4:
+                hurdle_ge14 += 1
 
         results[regime] = {
             "n_decoys": drawn,
@@ -148,6 +157,7 @@ def run_cfs_decoy_mh_null_calibration(
             "interrupted_dinuc_ge15_pct": round(100.0 * d_int_ge15 / max(1, drawn), 2),
             "interrupted_uniform_ge20_pct": round(100.0 * u_int_ge20 / max(1, drawn), 2),
             "interrupted_dinuc_ge20_pct": round(100.0 * d_int_ge20 / max(1, drawn), 2),
+            "hurdle_llr_gain_dinuc_ge14_pct": round(100.0 * hurdle_ge14 / max(1, drawn), 2),
         }
     return results
 
@@ -159,13 +169,19 @@ def safe_auroc(y_true: np.ndarray, y_score: np.ndarray) -> float | None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Gate 1 svCapture benchmark (DEV default; sealed guard enforced).")
+    parser.add_argument("--split", default="DEV", choices=["DEV", "VAL_DEV", "VAULT_FINAL"])
+    args = parser.parse_args()
+    split_name = args.split
+    split_tag = split_name.lower()
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    guard = load_gate1_split_guard(("DEV",))
+    guard = load_gate1_split_guard((split_name,))
     splits_df = pd.read_csv(SPLITS_TSV, sep="\t", dtype=str)
     splits_df = splits_df[splits_df["sampleKey"].isin(guard.allowed_sample_keys)].copy()
     meta_map = splits_df.set_index("sampleKey").to_dict(orient="index")
 
-    print("1. Loading Gate 1 RDS (DEV samples only via first-line Gate1SplitGuard)...")
+    print(f"1. Loading Gate 1 RDS ({split_name} samples only via first-line Gate1SplitGuard)...")
     with zipfile.ZipFile(GATE1_ZIP) as zf:
         obj = rdata.conversion.convert(rdata.parser.parse_data(zf.read("all_data.assemble.rds")))
     svs = obj["svs"]
@@ -177,12 +193,12 @@ def main() -> None:
     n_multi = 0
     n_non_split = 0
     for row in svs.itertuples(index=False):
-        slist = [x for x in str(row.SAMPLES).split(",") if x]
-        if len(slist) != 1:
+        # FIRST STATEMENT: strict split vault exclusion guard before any row field parsing
+        raw_s = str(row.SAMPLES).strip(",")
+        if "," in raw_s or not raw_s:
             n_multi += 1
             continue
-        sk = f"{row.PROJECT}::{slist[0]}"
-        # FIRST STATEMENT: strict DEV vault exclusion guard
+        sk = f"{row.PROJECT}::{raw_s}"
         if not guard.allow_sample_key(sk):
             n_non_dev += 1
             continue
@@ -434,11 +450,13 @@ def main() -> None:
         sub_j = jdf[jdf["sampleKey"] == sk]
         clean_sub = sub_j[sub_j["m50_clean"] & (~sub_j["in_lc"])]
         exact_mh2_frac = float((clean_sub["m_exact"] >= 2).mean()) if len(clean_sub) > 0 else math.nan
+        ins_ge3_frac = float((clean_sub["ins_len"] >= 3).mean()) if len(clean_sub) > 0 else math.nan
         tins_ge15_frac = float(((clean_sub["ins_len"] >= 3) & (~clean_sub["is_tandem_ins"]) & (clean_sub["tins_score"] >= 1.5)).mean()) if len(clean_sub) > 0 else math.nan
-        int_mh_frac = float(((clean_sub["ins_len"] == 0) & (clean_sub["m_exact"] <= 1) & (clean_sub["interrupted_gain"] >= 1.0)).mean()) if len(clean_sub) > 0 else math.nan
+        int_mh_frac = float(((clean_sub["ins_len"] == 0) & (clean_sub["m_exact"] <= 1) & (clean_sub["interrupted_gain"] >= 1.4)).mean()) if len(clean_sub) > 0 else math.nan
         sample_rows.append(
             {
                 "sampleKey": sk,
+                "project": sk.split("::")[0],
                 "cell_line": meta["cell_line"],
                 "pathway_arm": meta["pathway_arm"],
                 "aph_status": meta["aph_status"],
@@ -455,6 +473,7 @@ def main() -> None:
                 "pi_bio_MMBIR": round(fit.pi_bio["MMBIR"], 4),
                 "pi_5_Artifact": round(fit.pi_5["Artifact"], 4),
                 "baseline_exact_mh2_frac": round(exact_mh2_frac, 4) if not math.isnan(exact_mh2_frac) else math.nan,
+                "baseline_ins_frac": round(ins_ge3_frac, 4) if not math.isnan(ins_ge3_frac) else math.nan,
                 "tins_ge15_frac": round(tins_ge15_frac, 4) if not math.isnan(tins_ge15_frac) else math.nan,
                 "blunt_interrupted_mh_frac": round(int_mh_frac, 4) if not math.isnan(int_mh_frac) else math.nan,
                 "baseline_3mer_div": round(float(clean_sub["flank_3mer_div"].mean()), 4) if len(clean_sub) > 0 else math.nan,
@@ -462,7 +481,7 @@ def main() -> None:
         )
 
     sdf = pd.DataFrame(sample_rows)
-    sdf.to_csv(OUT_DIR / "gate1_per_sample_dev.tsv", sep="\t", index=False, lineterminator="\n")
+    sdf.to_csv(OUT_DIR / f"gate1_per_sample_{split_tag}.tsv", sep="\t", index=False, lineterminator="\n")
 
     # 6. Per-junction causal AUROC benchmarks (strictly clean unique M50==1.0 non-LC junctions!)
     j_clean = jdf[jdf["m50_clean"] & (~jdf["in_lc"])].copy()
@@ -502,13 +521,16 @@ def main() -> None:
         for sname, smask in subsets.items():
             ys = y[smask]
             ss = sub[smask]
+            # W9: Drop by-construction constant exact-MH baseline on insertion-only subset (m_exact == 0 identically)
+            mh_vals = ss["m_exact"].to_numpy()
+            exact_mh_auc = None if (sname == "insertions_ge3_nontandem" or len(np.unique(mh_vals)) < 2) else safe_auroc(ys, mh_vals)
             c_res[sname] = {
                 "n_pos": int(ys.sum()),
                 "n_neg": int((ys == 0).sum()),
                 "auroc_juncmech_full": safe_auroc(ys, ss["p_tmej_bio"].to_numpy()),
                 "auroc_no_interrupted_mh": safe_auroc(ys, ss["p_tmej_no_int_bio"].to_numpy()),
                 "auroc_no_tins": safe_auroc(ys, ss["p_tmej_no_tins_bio"].to_numpy()),
-                "auroc_baseline_exact_mh": safe_auroc(ys, ss["m_exact"].to_numpy()),
+                "auroc_baseline_exact_mh": exact_mh_auc,
                 "auroc_baseline_3mer_div": safe_auroc(ys, ss["flank_3mer_div"].to_numpy()),
                 "auroc_tins_score_only": safe_auroc(ys, ss["tins_score"].to_numpy()),
                 "auroc_interrupted_gain_only": safe_auroc(ys, ss["interrupted_gain"].to_numpy()),
@@ -536,53 +558,127 @@ def main() -> None:
         arm_summary[cl] = cl_dict
 
     # Sample-level separation: POLQ-active (WT, LIG4_KO, NHEJi_NU7441) vs POLQ-blocked (POLQ_KO, POLQi_ART558, POLQi_NVB)
-    # across ALL DEV LOW_APH samples with >= 20 junctions
-    s_eval = sdf[(sdf["aph_status"] == "LOW_APH") & (sdf["n_junctions"] >= 20) & (sdf["pathway_arm"].isin(["WT", "LIG4_KO", "NHEJi_NU7441", "POLQ_KO", "POLQi_ART558", "POLQi_NVB"]))].copy()
+    # across ALL LOW_APH samples with >= 20 junctions (W9: add ins_frac + 2-feature MH+TINS logistic + paired bootstrap CIs;
+    # B7: add Leave-One-Project-Out and Clone-Deduplicated AUROCs)
+    s_eval = sdf[
+        (sdf["aph_status"] == "LOW_APH")
+        & (sdf["n_junctions"] >= 20)
+        & (sdf["pathway_arm"].isin(["WT", "LIG4_KO", "NHEJi_NU7441", "POLQ_KO", "POLQi_ART558", "POLQi_NVB"]))
+    ].copy()
     y_samp = s_eval["pathway_arm"].isin(["WT", "LIG4_KO", "NHEJi_NU7441"]).astype(int).to_numpy()
+    pi_vals = s_eval["pi_bio_TMEJ"].to_numpy()
+
+    # 2-feature (MH>=2 frac + TINS>=1.5 frac) logistic regression via Leave-One-Project-Out CV (avoids in-sample overfit)
+    X_2f = s_eval[["baseline_exact_mh2_frac", "tins_ge15_frac"]].fillna(0.0).to_numpy()
+    projs = s_eval["project"].to_numpy()
+    oof_2f = np.full(len(s_eval), np.nan, dtype=np.float64)
+    for pr in np.unique(projs):
+        tr = projs != pr
+        te = projs == pr
+        if len(np.unique(y_samp[tr])) >= 2:
+            clf = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, solver="lbfgs"))
+            clf.fit(X_2f[tr], y_samp[tr])
+            oof_2f[te] = clf.predict_proba(X_2f[te])[:, 1]
+    lopo_2f_auroc = safe_auroc(y_samp[np.isfinite(oof_2f)], oof_2f[np.isfinite(oof_2f)])
+
+    # B7: Leave-One-Project-Out (within-project macro AUROC for projects having both active & blocked) + Clone-Deduplicated AUROC
+    per_proj_aurocs = {}
+    for pr in sorted(np.unique(projs)):
+        m = projs == pr
+        if len(np.unique(y_samp[m])) >= 2:
+            per_proj_aurocs[str(pr)] = {
+                "n_active": int(y_samp[m].sum()),
+                "n_blocked": int((y_samp[m] == 0).sum()),
+                "auroc_pi_bio_TMEJ": round(float(roc_auc_score(y_samp[m], pi_vals[m])), 4),
+                "auroc_tins_ge15_frac": round(float(roc_auc_score(y_samp[m], s_eval.loc[m, "tins_ge15_frac"].to_numpy())), 4),
+            }
+    lopo_macro_pi = round(float(np.mean([v["auroc_pi_bio_TMEJ"] for v in per_proj_aurocs.values()])), 4) if per_proj_aurocs else None
+
+    # Clone-deduplicated: collapse technical replicates sharing (cell_line, CRISPR, pathway_arm) to 1 median row per clone
+    clone_df = (
+        s_eval.groupby(["cell_line", "CRISPR", "pathway_arm"], as_index=False)[
+            ["pi_bio_TMEJ", "baseline_exact_mh2_frac", "baseline_ins_frac", "tins_ge15_frac", "baseline_3mer_div"]
+        ]
+        .median()
+    )
+    y_clone = clone_df["pathway_arm"].isin(["WT", "LIG4_KO", "NHEJi_NU7441"]).astype(int).to_numpy()
+
     sample_level_auroc = {
+        "evaluation_note": "In-sample on DEV (emissions hand-set during DEV iteration); VAL_DEV is within-batch technical replication",
         "n_polq_active": int(y_samp.sum()),
         "n_polq_blocked": int((y_samp == 0).sum()),
-        "auroc_pi_bio_TMEJ": safe_auroc(y_samp, s_eval["pi_bio_TMEJ"].to_numpy()),
+        "auroc_pi_bio_TMEJ": safe_auroc(y_samp, pi_vals),
         "auroc_baseline_exact_mh2": safe_auroc(y_samp, s_eval["baseline_exact_mh2_frac"].to_numpy()),
+        "auroc_baseline_ins_frac": safe_auroc(y_samp, s_eval["baseline_ins_frac"].to_numpy()),
         "auroc_tins_ge15_frac": safe_auroc(y_samp, s_eval["tins_ge15_frac"].to_numpy()),
+        "auroc_2feat_mh_tins_logistic_lopo": lopo_2f_auroc,
         "auroc_baseline_3mer_div": safe_auroc(y_samp, s_eval["baseline_3mer_div"].to_numpy()),
+        "paired_bootstrap_delta_vs_exact_mh2": paired_bootstrap_delta_auroc(y_samp, pi_vals, s_eval["baseline_exact_mh2_frac"].to_numpy()),
+        "paired_bootstrap_delta_vs_ins_frac": paired_bootstrap_delta_auroc(y_samp, pi_vals, s_eval["baseline_ins_frac"].to_numpy()),
+        "paired_bootstrap_delta_vs_tins_frac": paired_bootstrap_delta_auroc(y_samp, pi_vals, s_eval["tins_ge15_frac"].to_numpy()),
+        "paired_bootstrap_delta_vs_2feat_lopo": paired_bootstrap_delta_auroc(y_samp, pi_vals, oof_2f),
+        "within_project_lopo_macro_auroc": lopo_macro_pi,
+        "within_project_aurocs": per_proj_aurocs,
+        "clone_deduplicated": {
+            "n_active_clones": int(y_clone.sum()),
+            "n_blocked_clones": int((y_clone == 0).sum()),
+            "auroc_pi_bio_TMEJ": safe_auroc(y_clone, clone_df["pi_bio_TMEJ"].to_numpy()),
+            "auroc_tins_ge15_frac": safe_auroc(y_clone, clone_df["tins_ge15_frac"].to_numpy()),
+            "auroc_baseline_exact_mh2": safe_auroc(y_clone, clone_df["baseline_exact_mh2_frac"].to_numpy()),
+        },
     }
     # Within HCT116 LOW_APH only
     s_hct = s_eval[s_eval["cell_line"] == "HCT116"]
     y_hct = s_hct["pathway_arm"].isin(["WT", "LIG4_KO", "NHEJi_NU7441"]).astype(int).to_numpy()
-    u_val, p_val = mannwhitneyu(
-        s_hct.loc[y_hct == 1, "pi_bio_TMEJ"], s_hct.loc[y_hct == 0, "pi_bio_TMEJ"], alternative="greater"
-    )
+    p_val = math.nan
+    if y_hct.sum() >= 2 and (y_hct == 0).sum() >= 2:
+        _, p_val = mannwhitneyu(
+            s_hct.loc[y_hct == 1, "pi_bio_TMEJ"], s_hct.loc[y_hct == 0, "pi_bio_TMEJ"], alternative="greater"
+        )
     sample_level_auroc["HCT116_only"] = {
         "n_polq_active": int(y_hct.sum()),
         "n_polq_blocked": int((y_hct == 0).sum()),
         "auroc_pi_bio_TMEJ": safe_auroc(y_hct, s_hct["pi_bio_TMEJ"].to_numpy()),
-        "mwu_p_pi_bio_TMEJ": float(f"{p_val:.3e}"),
+        "mwu_p_pi_bio_TMEJ": None if math.isnan(p_val) else float(f"{p_val:.3e}"),
         "auroc_baseline_exact_mh2": safe_auroc(y_hct, s_hct["baseline_exact_mh2_frac"].to_numpy()),
+        "auroc_baseline_ins_frac": safe_auroc(y_hct, s_hct["baseline_ins_frac"].to_numpy()),
         "auroc_tins_ge15_frac": safe_auroc(y_hct, s_hct["tins_ge15_frac"].to_numpy()),
         "auroc_baseline_3mer_div": safe_auroc(y_hct, s_hct["baseline_3mer_div"].to_numpy()),
     }
 
-    # Format TINS shifted-window null stats
+    # Format TINS shifted-window null stats with Wilson 95% CIs & persisted enrichment ratios (W13c)
     tins_null_summary = {}
     for k, st in sorted(tins_null_stats.items()):
         no = max(1, st["n_obs"])
         nn = max(1, st["n_null"])
+        o15_lo, o15_hi = wilson_ci(st["obs_dinuc_ge15"], st["n_obs"])
+        n15_lo, n15_hi = wilson_ci(st["null_dinuc_ge15"], st["n_null"])
+        o20_lo, o20_hi = wilson_ci(st["obs_dinuc_ge20"], st["n_obs"])
+        n20_lo, n20_hi = wilson_ci(st["null_dinuc_ge20"], st["n_null"])
+        p_o15, p_n15 = st["obs_dinuc_ge15"] / no, st["null_dinuc_ge15"] / nn
+        p_o20, p_n20 = st["obs_dinuc_ge20"] / no, st["null_dinuc_ge20"] / nn
         tins_null_summary[k] = {
             "n_obs": st["n_obs"],
             "n_null": st["n_null"],
             "obs_unif_ge15_pct": round(100.0 * st["obs_unif_ge15"] / no, 2),
             "null_unif_ge15_pct": round(100.0 * st["null_unif_ge15"] / nn, 2),
-            "obs_dinuc_ge15_pct": round(100.0 * st["obs_dinuc_ge15"] / no, 2),
-            "null_dinuc_ge15_pct": round(100.0 * st["null_dinuc_ge15"] / nn, 2),
-            "obs_dinuc_ge20_pct": round(100.0 * st["obs_dinuc_ge20"] / no, 2),
-            "null_dinuc_ge20_pct": round(100.0 * st["null_dinuc_ge20"] / nn, 2),
+            "obs_dinuc_ge15_pct": round(100.0 * p_o15, 2),
+            "obs_dinuc_ge15_wilson95": [round(100.0 * o15_lo, 2), round(100.0 * o15_hi, 2)],
+            "null_dinuc_ge15_pct": round(100.0 * p_n15, 2),
+            "null_dinuc_ge15_wilson95": [round(100.0 * n15_lo, 2), round(100.0 * n15_hi, 2)],
+            "enrichment_dinuc_ge15": round(p_o15 / p_n15, 2) if p_n15 > 0 else None,
+            "obs_dinuc_ge20_pct": round(100.0 * p_o20, 2),
+            "obs_dinuc_ge20_wilson95": [round(100.0 * o20_lo, 2), round(100.0 * o20_hi, 2)],
+            "null_dinuc_ge20_pct": round(100.0 * p_n20, 2),
+            "null_dinuc_ge20_wilson95": [round(100.0 * n20_lo, 2), round(100.0 * n20_hi, 2)],
+            "enrichment_dinuc_ge20": round(p_o20 / p_n20, 2) if p_n20 > 0 else None,
             "obs_snapback_ge15_pct": round(100.0 * st["obs_snapback_ge15"] / no, 2),
             "null_snapback_ge15_pct": round(100.0 * st["null_snapback_ge15"] / nn, 2),
         }
 
     report = {
-        "split": "DEV_ONLY",
+        "split": f"{split_name}_ONLY",
+        "gate1_verdict": "Sample-level ranking passed (in-sample on DEV); absolute collapse toward zero failed (POLQ_KO floor = alt-EJ/MH-mediated, only TINS collapses to 0.000)",
         "dev_split_read_junctions": len(jdf),
         "non_split_imprecise_skipped": n_non_split,
         "non_dev_skipped": n_non_dev,
@@ -592,17 +688,20 @@ def main() -> None:
         "sample_level_polq_active_vs_blocked": sample_level_auroc,
         "per_junction_causal_benchmarks": per_junction_benchmarks,
     }
-    (OUT_DIR / "gate1_summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (OUT_DIR / f"gate1_summary_{split_tag}.json" if split_name != "DEV" else OUT_DIR / "gate1_summary.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    )
 
     # Emit Markdown report programmatically
     md = [
-        "# Gate 1 Mechanistic Ground-Truth Report — Wilson et al. 2024 `svCapture` (`DEV` Only)",
+        f"# Gate 1 Mechanistic Ground-Truth Report — Wilson et al. 2024 `svCapture` (`{split_name}` Only)",
         "",
-        f"- **Split:** `DEV_ONLY` (`{len(sdf)}` DEV samples, `{len(jdf):,}` split-read-exact `hg38` junctions; skipped `{n_non_dev:,}` non-DEV and `{n_non_split:,}` imprecise `N_SPLITS == 0` calls)",
+        f"- **Split:** `{split_name}_ONLY` (`{len(sdf)}` samples, `{len(jdf):,}` split-read-exact `hg38` junctions; skipped `{n_non_dev:,}` other-split and `{n_non_split:,}` imprecise `N_SPLITS == 0` calls)",
+        "- **Verdict & Component Framing (B6/B7/W9/W10):** **Sample-level ranking passed (in-sample on `DEV`); absolute collapse toward zero failed.** In `POLQ_KO` cells, `pi_bio[TMEJ]` retains a `~0.66` floor (vs `~0.06` real-genome chance null in `results/mixture_chance_null_dev.json`), proving this component measures **alt-EJ / MH-mediated (TMEJ-compatible)** joining rather than a pure Polθ fraction; only Polθ-specific **`TINS`** collapses to `0.000`. All per-sample intervals are approximate plug-in Beta intervals conditional on fixed emissions and soft counts (`alpha=0.5` enters both M-step and `pi_bio`).",
         "",
-        "## 1. Per-Sample 5-Component EM Deconvolution Across Causal Perturbations (`HCT116 + low_APH`, `DEV`)",
+        "## 1. Per-Sample 5-Component EM Deconvolution Across Causal Perturbations (`HCT116 + low_APH`)",
         "",
-        "| Perturbation Arm | N | Med Jxns | `pi_bio[TMEJ]` (IQR) | `pi_bio[cNHEJ]` | `pi_bio[SSA]` | `pi_bio[MMBIR]` | `pi_5[Artifact]` | Baseline `MH>=2` | `TINS>=1.5` |",
+        "| Perturbation Arm | N | Med Jxns | `pi_bio[alt-EJ/TMEJ]` (IQR) | `pi_bio[cNHEJ]` | `pi_bio[SSA]` | `pi_bio[MMBIR-like]` | `pi_5[Artifact]` | Baseline `MH>=2` | Polθ `TINS>=1.5` |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for arm in ["LIG4_KO", "NHEJi_NU7441", "WT", "POLQi_NVB", "POLQi_ART558", "POLQ_KO", "DUAL_TMEJ_NHEJ"]:
@@ -616,22 +715,32 @@ def main() -> None:
             f"{d['median_pi_5_Artifact']:.3f} | {d['median_baseline_exact_mh2']:.3f} | {d['median_tins_ge15_frac']:.3f} |"
         )
 
+    d_mh = sample_level_auroc["paired_bootstrap_delta_vs_exact_mh2"]
+    d_ins = sample_level_auroc["paired_bootstrap_delta_vs_ins_frac"]
+    d_tins = sample_level_auroc["paired_bootstrap_delta_vs_tins_frac"]
+    d_2f = sample_level_auroc["paired_bootstrap_delta_vs_2feat_lopo"]
+    cd = sample_level_auroc["clone_deduplicated"]
     md.extend(
         [
             "",
-            "## 2. Sample-Level `POLQ`-Active vs. `POLQ`-Blocked AUROC (`DEV`, `LOW_APH`)",
+            f"## 2. Sample-Level `POLQ`-Active vs. `POLQ`-Blocked AUROC (`{split_name}`, `LOW_APH`, In-Sample on `DEV`)",
             "",
             f"- **All cell lines (`N = {sample_level_auroc['n_polq_active']}` active vs `{sample_level_auroc['n_polq_blocked']}` blocked):** "
-            f"`juncmech pi_bio[TMEJ]` = **{sample_level_auroc['auroc_pi_bio_TMEJ']}** | "
-            f"Exact-MH-only = `{sample_level_auroc['auroc_baseline_exact_mh2']}` | "
-            f"`TINS>=1.5` frac = `{sample_level_auroc['auroc_tins_ge15_frac']}` | "
+            f"`juncmech pi_bio[alt-EJ/TMEJ]` = **{sample_level_auroc['auroc_pi_bio_TMEJ']}** | "
+            f"Exact-MH-only = `{sample_level_auroc['auroc_baseline_exact_mh2']}` (`Δ={d_mh['delta']}`, 95% CI `{d_mh['ci95']}`) | "
+            f"`INS>=3` frac = `{sample_level_auroc['auroc_baseline_ins_frac']}` (`Δ={d_ins['delta']}`, CI `{d_ins['ci95']}`) | "
+            f"`TINS>=1.5` frac = `{sample_level_auroc['auroc_tins_ge15_frac']}` (`Δ={d_tins['delta']}`, CI `{d_tins['ci95']}`) | "
+            f"2-feat (`MH+TINS`) LOPO logistic = `{sample_level_auroc['auroc_2feat_mh_tins_logistic_lopo']}` (`Δ={d_2f['delta']}`, CI `{d_2f['ci95']}`) | "
             f"3-mer div = `{sample_level_auroc['auroc_baseline_3mer_div']}`",
+            f"- **Batch & Clone Robustness (B7):** Within-project LOPO macro AUROC = **`{sample_level_auroc['within_project_lopo_macro_auroc']}`** (across `{len(per_proj_aurocs)}` projects with both active & blocked); "
+            f"Clone-deduplicated (`N = {cd['n_active_clones']}` active vs `{cd['n_blocked_clones']}` blocked unique clones): **`{cd['auroc_pi_bio_TMEJ']}`** (`TINS`: `{cd['auroc_tins_ge15_frac']}`, `MH>=2`: `{cd['auroc_baseline_exact_mh2']}`).",
             f"- **`HCT116` only (`N = {sample_level_auroc['HCT116_only']['n_polq_active']}` vs `{sample_level_auroc['HCT116_only']['n_polq_blocked']}`):** "
-            f"`juncmech pi_bio[TMEJ]` = **{sample_level_auroc['HCT116_only']['auroc_pi_bio_TMEJ']}** (`p = {sample_level_auroc['HCT116_only']['mwu_p_pi_bio_TMEJ']:.2e}`) | "
+            f"`juncmech pi_bio[alt-EJ/TMEJ]` = **{sample_level_auroc['HCT116_only']['auroc_pi_bio_TMEJ']}** (`p = {sample_level_auroc['HCT116_only']['mwu_p_pi_bio_TMEJ']}`) | "
             f"Exact-MH-only = `{sample_level_auroc['HCT116_only']['auroc_baseline_exact_mh2']}` | "
+            f"`INS>=3` frac = `{sample_level_auroc['HCT116_only']['auroc_baseline_ins_frac']}` | "
             f"3-mer div = `{sample_level_auroc['HCT116_only']['auroc_baseline_3mer_div']}`",
             "",
-            "## 3. Per-Junction Causal AUROC Benchmarks & Ablations (`DEV` Clean `M50==1.0`, non-LC)",
+            "## 3. Per-Junction Causal AUROC Benchmarks & Ablations (Weak Per-Junction Separation; Clean `M50==1.0`, non-LC)",
             "",
             "| Contrast / Subset | N pos / neg | `juncmech` Full | No Interr-MH | No TINS | Baseline Exact MH | Baseline 3-mer Div |",
             "|---|---:|---:|---:|---:|---:|---:|",
@@ -642,36 +751,38 @@ def main() -> None:
             v = sdict[sname]
             if v["auroc_juncmech_full"] is None:
                 continue
+            emh_str = "N/A (const 0)" if v["auroc_baseline_exact_mh"] is None else str(v["auroc_baseline_exact_mh"])
             md.append(
                 f"| `{cname}` / `{sname}` | {v['n_pos']:,} / {v['n_neg']:,} | **{v['auroc_juncmech_full']}** | "
                 f"{v['auroc_no_interrupted_mh']} | {v['auroc_no_tins']} | "
-                f"{v['auroc_baseline_exact_mh']} | {v['auroc_baseline_3mer_div']} |"
+                f"{emh_str} | {v['auroc_baseline_3mer_div']} |"
             )
 
     md.extend(
         [
             "",
-            "## 4. Real-Genome CFS Decoy Null Calibration & Oracle-Fail Proof",
+            "## 4. Real-Genome CFS Decoy Null Calibration & Oracle-Fail Proof (Excl. `chr18–20`)",
             "",
-            "### 4A. Exact & 1-bp-Interrupted MH on 4,000 Real-Genome CFS Decoy Breakend Pairs (Nominal `p<=0.0316` / `1.00%`)",
+            "### 4A. Exact, 1-bp-Interrupted MH & `interrupted_llr_gain_dinuc >= 1.4` Hurdle on 4,000 CFS Decoy Pairs (Nominal `3.16%` / `1.00%`)",
             "",
-            "| Regime | Mean `p_match` | Exact Unif `>=1.5` / Dinuc `>=1.5` | Interr Unif `>=1.5` / Dinuc `>=1.5` | Interr Unif `>=2.0` / Dinuc `>=2.0` |",
-            "|---|---:|---:|---:|---:|",
+            "| Regime | Mean `p_match` | Exact Unif/Dinuc `>=1.5` | Interr Unif/Dinuc `>=1.5` | Interr Unif/Dinuc `>=2.0` | Hurdle `llr_gain>=1.4` |",
+            "|---|---:|---:|---:|---:|---:|",
         ]
     )
     for reg, v in mh_decoy_null.items():
         md.append(
             f"| `{reg}` | {v['mean_p_match_locus']} | {v['exact_uniform_ge15_pct']}% / {v['exact_dinuc_ge15_pct']}% | "
             f"{v['interrupted_uniform_ge15_pct']}% / {v['interrupted_dinuc_ge15_pct']}% | "
-            f"{v['interrupted_uniform_ge20_pct']}% / {v['interrupted_dinuc_ge20_pct']}% |"
+            f"{v['interrupted_uniform_ge20_pct']}% / {v['interrupted_dinuc_ge20_pct']}% | "
+            f"{v['hurdle_llr_gain_dinuc_ge14_pct']}% |"
         )
 
     md.extend(
         [
             "",
-            "### 4B. `TINS` Non-Tandem Insertions (`>= 3 bp`) vs. Shifted Real-Genome Window Null",
+            "### 4B. `TINS` Non-Tandem Insertions (`>= 3 bp`) vs. Shifted Real-Genome Window Null (with Wilson 95% CIs)",
             "",
-            "| Group / Mask | N obs | Unif `>=1.5` obs / null | Dinuc `>=1.5` obs / null | Dinuc `>=2.0` obs / null | Snap-back `>=1.5` obs / null |",
+            "| Group / Mask | N obs / null | Unif `>=1.5` obs / null | Dinuc `>=1.5` obs (95% CI) / null (95% CI) | Dinuc `>=2.0` obs / null (Ratio) | Snap-back `>=1.5` obs / null |",
             "|---|---:|---:|---:|---:|---:|",
         ]
     )
@@ -685,15 +796,17 @@ def main() -> None:
         if k not in tins_null_summary:
             continue
         v = tins_null_summary[k]
+        r20 = f"{v['enrichment_dinuc_ge20']}x" if v["enrichment_dinuc_ge20"] is not None else "inf"
         md.append(
-            f"| `{k}` | {v['n_obs']:,} | {v['obs_unif_ge15_pct']}% / {v['null_unif_ge15_pct']}% | "
-            f"**{v['obs_dinuc_ge15_pct']}%** / {v['null_dinuc_ge15_pct']}% | "
-            f"**{v['obs_dinuc_ge20_pct']}%** / {v['null_dinuc_ge20_pct']}% | "
+            f"| `{k}` | {v['n_obs']:,} / {v['n_null']:,} | {v['obs_unif_ge15_pct']}% / {v['null_unif_ge15_pct']}% | "
+            f"**{v['obs_dinuc_ge15_pct']}%** {v['obs_dinuc_ge15_wilson95']} / {v['null_dinuc_ge15_pct']}% {v['null_dinuc_ge15_wilson95']} | "
+            f"**{v['obs_dinuc_ge20_pct']}%** / {v['null_dinuc_ge20_pct']}% ({r20}) | "
             f"{v['obs_snapback_ge15_pct']}% / {v['null_snapback_ge15_pct']}% |"
         )
     md.append("")
-    (OUT_DIR / "GATE1_REPORT.md").write_text("\n".join(md), encoding="utf-8", newline="\n")
-    print(f"Done! Wrote {OUT_DIR / 'gate1_summary.json'} and {OUT_DIR / 'GATE1_REPORT.md'}")
+    rep_path = OUT_DIR / (f"GATE1_REPORT_{split_name}.md" if split_name != "DEV" else "GATE1_REPORT.md")
+    rep_path.write_text("\n".join(md), encoding="utf-8", newline="\n")
+    print(f"Done! Wrote {rep_path}")
 
 
 if __name__ == "__main__":

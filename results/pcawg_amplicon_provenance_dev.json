@@ -1,0 +1,12 @@
+{
+  "split": "DEV_ONLY",
+  "source_tar": "data/amplicon/pcawg_graphs_only.tar.gz",
+  "source_sha256": "021b99b93a97b9ca0b98b902dd61043b5fc26a04761645f3015bc71d50aa0d25",
+  "dev_sv_summary_files": 1705,
+  "non_dev_or_unmapped_files_skipped": 1235,
+  "dev_sv_rows_checked": 19817,
+  "homology_length_breakdown": {
+    "imprecise_None": 19817
+  },
+  "pct_imprecise": 100.0
+}

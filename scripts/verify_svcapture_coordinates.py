@@ -69,13 +69,12 @@ def main() -> None:
     n_multi = 0
     n_non_split_imprecise = 0
     for row in svs.itertuples(index=False):
-        slist = [x for x in str(row.SAMPLES).split(",") if x]
-        if len(slist) != 1:
+        # FIRST STATEMENT: strict DEV vault exclusion guard before any row parsing
+        raw_s = str(row.SAMPLES).strip(",")
+        if "," in raw_s or not raw_s:
             n_multi += 1
             continue
-        sk = f"{row.PROJECT}::{slist[0]}"
-        # FIRST STATEMENT: strict DEV vault exclusion guard
-        if not guard.allow_sample_key(sk):
+        if not guard.allow_sample_key(f"{row.PROJECT}::{raw_s}"):
             n_non_dev += 1
             continue
         # Only split-read-assembled junctions (N_SPLITS > 0) have base-pair coordinates;

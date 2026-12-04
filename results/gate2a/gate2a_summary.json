@@ -11,7 +11,8 @@
       "unif_ge15_pct": 3.9,
       "dinuc_ge15_pct": 2.75,
       "unif_ge20_pct": 1.2,
-      "dinuc_ge20_pct": 0.62
+      "dinuc_ge20_pct": 0.62,
+      "hurdle_llr_gain_ge14_pct": 1.65
     },
     "nuisance_lowmap_or_lc": {
       "n_decoys": 4180,
@@ -20,7 +21,8 @@
       "unif_ge15_pct": 4.98,
       "dinuc_ge15_pct": 3.37,
       "unif_ge20_pct": 2.27,
-      "dinuc_ge20_pct": 1.29
+      "dinuc_ge20_pct": 1.29,
+      "hurdle_llr_gain_ge14_pct": 2.44
     }
   },
   "brca_biallelic_benchmarks": {
@@ -33,9 +35,75 @@
         "juncmech_pi_bio_TMEJ": 0.9906,
         "baseline_id6_count": 0.9917,
         "baseline_id6_frac": 0.991,
+        "baseline_n_jxn_all": 0.9843,
+        "baseline_del_mh2_count": 0.9882,
+        "baseline_exact_mh2_frac_all": 0.9264,
         "baseline_sbs3_frac": 0.9577,
-        "baseline_exact_mh2_frac": 0.8977,
         "baseline_3mer_div": 0.4888
+      },
+      "paired_bootstrap_deltas": {
+        "tmej_activity_vs_id6_count": {
+          "auroc_a": 0.9922,
+          "auroc_b": 0.9917,
+          "delta": 0.0005,
+          "ci95": [
+            -0.0017,
+            0.0024
+          ],
+          "n_pos": 29,
+          "n_neg": 1031
+        },
+        "tmej_activity_vs_n_jxn_all": {
+          "auroc_a": 0.9922,
+          "auroc_b": 0.9843,
+          "delta": 0.0079,
+          "ci95": [
+            0.0032,
+            0.0134
+          ],
+          "n_pos": 29,
+          "n_neg": 1031
+        },
+        "tmej_activity_vs_del_mh2_count": {
+          "auroc_a": 0.9922,
+          "auroc_b": 0.9882,
+          "delta": 0.004,
+          "ci95": [
+            0.001,
+            0.0076
+          ],
+          "n_pos": 29,
+          "n_neg": 1031
+        },
+        "eff_TMEJ_vs_id6_count": {
+          "auroc_a": 0.9901,
+          "auroc_b": 0.9917,
+          "delta": -0.0016,
+          "ci95": [
+            -0.0046,
+            0.0006
+          ],
+          "n_pos": 29,
+          "n_neg": 1031
+        },
+        "pi_bio_TMEJ_vs_exact_mh2_frac_all": {
+          "auroc_a": 0.9906,
+          "auroc_b": 0.9264,
+          "delta": 0.0642,
+          "ci95": [
+            0.041,
+            0.0906
+          ],
+          "n_pos": 29,
+          "n_neg": 1031
+        }
+      },
+      "burden_adjusted_pi_bio_TMEJ_lrt": {
+        "beta_pi_bio_TMEJ": 7.7941,
+        "lrt_chi2_df1": 43.273,
+        "lrt_p": 4.76e-11,
+        "auroc_burden_only": 0.9843,
+        "auroc_burden_plus_pi_TMEJ": 0.9921
       }
     },
     "hrd_histologies_only": {
@@ -47,9 +115,75 @@
         "juncmech_pi_bio_TMEJ": 0.9745,
         "baseline_id6_count": 0.9772,
         "baseline_id6_frac": 0.9747,
+        "baseline_n_jxn_all": 0.9782,
+        "baseline_del_mh2_count": 0.9767,
+        "baseline_exact_mh2_frac_all": 0.8825,
         "baseline_sbs3_frac": 0.9197,
-        "baseline_exact_mh2_frac": 0.8637,
         "baseline_3mer_div": 0.4934
+      },
+      "paired_bootstrap_deltas": {
+        "tmej_activity_vs_id6_count": {
+          "auroc_a": 0.9781,
+          "auroc_b": 0.9772,
+          "delta": 0.0009,
+          "ci95": [
+            -0.0037,
+            0.0057
+          ],
+          "n_pos": 28,
+          "n_neg": 326
+        },
+        "tmej_activity_vs_n_jxn_all": {
+          "auroc_a": 0.9781,
+          "auroc_b": 0.9782,
+          "delta": -0.0001,
+          "ci95": [
+            -0.0065,
+            0.006
+          ],
+          "n_pos": 28,
+          "n_neg": 326
+        },
+        "tmej_activity_vs_del_mh2_count": {
+          "auroc_a": 0.9781,
+          "auroc_b": 0.9767,
+          "delta": 0.0014,
+          "ci95": [
+            -0.0036,
+            0.0061
+          ],
+          "n_pos": 28,
+          "n_neg": 326
+        },
+        "eff_TMEJ_vs_id6_count": {
+          "auroc_a": 0.9784,
+          "auroc_b": 0.9772,
+          "delta": 0.0013,
+          "ci95": [
+            -0.0015,
+            0.005
+          ],
+          "n_pos": 28,
+          "n_neg": 326
+        },
+        "pi_bio_TMEJ_vs_exact_mh2_frac_all": {
+          "auroc_a": 0.9745,
+          "auroc_b": 0.8825,
+          "delta": 0.092,
+          "ci95": [
+            0.0557,
+            0.1339
+          ],
+          "n_pos": 28,
+          "n_neg": 326
+        }
+      },
+      "burden_adjusted_pi_bio_TMEJ_lrt": {
+        "beta_pi_bio_TMEJ": 4.2784,
+        "lrt_chi2_df1": 6.454,
+        "lrt_p": 0.01107,
+        "auroc_burden_only": 0.9782,
+        "auroc_burden_plus_pi_TMEJ": 0.9783
       }
     }
   },
@@ -58,210 +192,251 @@
     "pi_bio_TMEJ__vs__POLQ": {
       "rho": 0.1278,
       "p": 0.0452,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.07164
     },
     "pi_bio_TMEJ__vs__POLQ_prolif_resid": {
       "rho": -0.1904,
       "p": 0.002713,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.007751
     },
     "pi_bio_TMEJ__vs__BRCA1": {
       "rho": -0.0294,
       "p": 0.6462,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.7602
     },
     "pi_bio_TMEJ__vs__TP53BP1": {
       "rho": -0.1214,
       "p": 0.05729,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.08184
     },
     "tmej_activity_score__vs__POLQ": {
       "rho": 0.149,
       "p": 0.01934,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.03517
     },
     "tmej_activity_score__vs__POLQ_prolif_resid": {
       "rho": -0.2977,
       "p": 2.005e-06,
-      "n": 246
+      "n": 246,
+      "bh_q": 2.005e-05
     },
     "tmej_activity_score__vs__BRCA1": {
       "rho": -0.0103,
       "p": 0.8721,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.9691
     },
     "tmej_activity_score__vs__TP53BP1": {
       "rho": -0.2722,
       "p": 1.495e-05,
-      "n": 246
+      "n": 246,
+      "bh_q": 9.039e-05
     },
     "id6_frac__vs__POLQ": {
       "rho": 0.2149,
       "p": 0.000689,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.002297
     },
     "id6_frac__vs__POLQ_prolif_resid": {
       "rho": -0.177,
       "p": 0.005362,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.01192
     },
     "id6_frac__vs__BRCA1": {
       "rho": -0.002,
       "p": 0.9748,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.9812
     },
     "id6_frac__vs__TP53BP1": {
       "rho": -0.127,
       "p": 0.04657,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.07164
     },
     "sbs3_frac__vs__POLQ": {
       "rho": 0.1823,
       "p": 0.004131,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.01033
     },
     "sbs3_frac__vs__POLQ_prolif_resid": {
       "rho": -0.2696,
       "p": 1.808e-05,
-      "n": 246
+      "n": 246,
+      "bh_q": 9.039e-05
     },
     "sbs3_frac__vs__BRCA1": {
       "rho": -0.0015,
       "p": 0.9812,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.9812
     },
     "sbs3_frac__vs__TP53BP1": {
       "rho": -0.0381,
       "p": 0.5525,
-      "n": 246
+      "n": 246,
+      "bh_q": 0.6906
     },
     "baseline_del_mh2_frac__vs__POLQ": {
       "rho": 0.4619,
       "p": 4.01e-12,
-      "n": 203
+      "n": 203,
+      "bh_q": 8.019e-11
     },
     "baseline_del_mh2_frac__vs__POLQ_prolif_resid": {
       "rho": 0.047,
       "p": 0.5058,
-      "n": 203
+      "n": 203,
+      "bh_q": 0.6744
     },
     "baseline_del_mh2_frac__vs__BRCA1": {
       "rho": 0.2909,
       "p": 2.545e-05,
-      "n": 203
+      "n": 203,
+      "bh_q": 0.0001018
     },
     "baseline_del_mh2_frac__vs__TP53BP1": {
       "rho": 0.1772,
       "p": 0.01143,
-      "n": 203
+      "n": 203,
+      "bh_q": 0.02286
     }
   },
-  "rna_correlations_brca_wt_powered": {
+  "rna_correlations_no_hrr_driver_powered": {
     "n_donors": 184,
     "pi_bio_TMEJ__vs__POLQ": {
       "rho": 0.1421,
       "p": 0.05429,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.1357
     },
     "pi_bio_TMEJ__vs__POLQ_prolif_resid": {
       "rho": -0.0195,
       "p": 0.7933,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.835
     },
     "pi_bio_TMEJ__vs__BRCA1": {
       "rho": -0.0844,
       "p": 0.2549,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.3921
     },
     "pi_bio_TMEJ__vs__TP53BP1": {
       "rho": -0.0712,
       "p": 0.3367,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.4489
     },
     "tmej_activity_score__vs__POLQ": {
       "rho": 0.0649,
       "p": 0.3818,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.4772
     },
     "tmej_activity_score__vs__POLQ_prolif_resid": {
       "rho": -0.0492,
       "p": 0.5074,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.5969
     },
     "tmej_activity_score__vs__BRCA1": {
       "rho": -0.1775,
       "p": 0.01594,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.06376
     },
     "tmej_activity_score__vs__TP53BP1": {
       "rho": -0.2165,
       "p": 0.003163,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.02109
     },
     "id6_frac__vs__POLQ": {
       "rho": 0.1711,
       "p": 0.0202,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.06734
     },
     "id6_frac__vs__POLQ_prolif_resid": {
       "rho": 0.0021,
       "p": 0.9769,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.9769
     },
     "id6_frac__vs__BRCA1": {
       "rho": -0.081,
       "p": 0.2745,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.3922
     },
     "id6_frac__vs__TP53BP1": {
       "rho": -0.0977,
       "p": 0.1871,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.3402
     },
     "sbs3_frac__vs__POLQ": {
       "rho": 0.0905,
       "p": 0.2217,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.3696
     },
     "sbs3_frac__vs__POLQ_prolif_resid": {
       "rho": -0.1528,
       "p": 0.03835,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.1096
     },
     "sbs3_frac__vs__BRCA1": {
       "rho": -0.1124,
       "p": 0.1288,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.2577
     },
     "sbs3_frac__vs__TP53BP1": {
       "rho": 0.0392,
       "p": 0.5969,
-      "n": 184
+      "n": 184,
+      "bh_q": 0.6632
     },
     "baseline_del_mh2_frac__vs__POLQ": {
       "rho": 0.4813,
       "p": 9.128e-12,
-      "n": 179
+      "n": 179,
+      "bh_q": 1.826e-10
     },
     "baseline_del_mh2_frac__vs__POLQ_prolif_resid": {
       "rho": 0.1245,
       "p": 0.09681,
-      "n": 179
+      "n": 179,
+      "bh_q": 0.2151
     },
     "baseline_del_mh2_frac__vs__BRCA1": {
       "rho": 0.3194,
       "p": 1.31e-05,
-      "n": 179
+      "n": 179,
+      "bh_q": 0.000131
     },
     "baseline_del_mh2_frac__vs__TP53BP1": {
       "rho": 0.2056,
       "p": 0.005764,
-      "n": 179
+      "n": 179,
+      "bh_q": 0.02882
     }
   },
-  "brca_wt_tmej_high_subgroup": {
-    "n_brca_wt_tmej_high": 35,
-    "n_brca_wt_tmej_low": 648,
+  "no_hrr_driver_tmej_high_subgroup": {
+    "status_note": "Exploratory DEV RNA check (B3): blueprint orthogonal POLQ mRNA criterion is NOT MET after histology adjustment; MAD2L2/SHLD1 unadjusted differences were Ovary tissue confounding.",
+    "n_no_hrr_driver_tmej_high": 35,
+    "n_no_hrr_driver_tmej_low": 648,
     "tmej_high_histologies": {
       "Ovary-AdenoCA": 15,
       "Breast-AdenoCA": 6,
@@ -279,99 +454,135 @@
       "n_low": 146,
       "med_high": 1.5467,
       "med_low": 1.0311,
-      "auroc": 0.6308,
-      "mwu_p": 0.05322
+      "unadjusted_auroc": 0.6308,
+      "unadjusted_mwu_p": 0.05322,
+      "hist_adj_beta": -0.1778,
+      "hist_adj_p": 0.2725,
+      "hist_adj_bh_q": 0.4155
     },
     "POLQ_prolif_resid": {
       "n_high": 21,
       "n_low": 146,
       "med_high": 0.0857,
       "med_low": 0.0859,
-      "auroc": 0.4768,
-      "mwu_p": 0.7336
+      "unadjusted_auroc": 0.4768,
+      "unadjusted_mwu_p": 0.7336,
+      "hist_adj_beta": 0.0024,
+      "hist_adj_p": 0.9805,
+      "hist_adj_bh_q": 0.9805
     },
     "prolif_score": {
       "n_high": 21,
       "n_low": 146,
       "med_high": 4.4708,
       "med_low": 4.0906,
-      "auroc": 0.6337,
-      "mwu_p": 0.04809
+      "unadjusted_auroc": 0.6337,
+      "unadjusted_mwu_p": 0.04809,
+      "hist_adj_beta": -0.3594,
+      "hist_adj_p": 0.09932,
+      "hist_adj_bh_q": 0.2235
     },
     "BRCA1": {
       "n_high": 21,
       "n_low": 146,
       "med_high": 1.5401,
       "med_low": 1.807,
-      "auroc": 0.4067,
-      "mwu_p": 0.1682
+      "unadjusted_auroc": 0.4067,
+      "unadjusted_mwu_p": 0.1682,
+      "hist_adj_beta": -0.4147,
+      "hist_adj_p": 0.01051,
+      "hist_adj_bh_q": 0.0473
     },
     "BRCA2": {
       "n_high": 21,
       "n_low": 146,
       "med_high": 0.8574,
       "med_low": 1.4522,
-      "auroc": 0.3568,
-      "mwu_p": 0.0343
+      "unadjusted_auroc": 0.3568,
+      "unadjusted_mwu_p": 0.0343,
+      "hist_adj_beta": -0.3495,
+      "hist_adj_p": 0.004208,
+      "hist_adj_bh_q": 0.03787
     },
     "TP53BP1": {
       "n_high": 21,
       "n_low": 146,
       "med_high": 3.1923,
       "med_low": 3.2676,
-      "auroc": 0.4527,
-      "mwu_p": 0.4855
+      "unadjusted_auroc": 0.4527,
+      "unadjusted_mwu_p": 0.4855,
+      "hist_adj_beta": -0.2533,
+      "hist_adj_p": 0.03668,
+      "hist_adj_bh_q": 0.11
     },
     "MAD2L2": {
       "n_high": 21,
       "n_low": 146,
       "med_high": 3.5808,
       "med_low": 2.8576,
-      "auroc": 0.7678,
-      "mwu_p": 7.485e-05
+      "unadjusted_auroc": 0.7678,
+      "unadjusted_mwu_p": 7.485e-05,
+      "hist_adj_beta": 0.1672,
+      "hist_adj_p": 0.277,
+      "hist_adj_bh_q": 0.4155
     },
     "SHLD1": {
       "n_high": 21,
       "n_low": 146,
       "med_high": 3.786,
       "med_low": 1.5599,
-      "auroc": 0.7257,
-      "mwu_p": 0.0008449
+      "unadjusted_auroc": 0.7257,
+      "unadjusted_mwu_p": 0.0008449,
+      "hist_adj_beta": 0.023,
+      "hist_adj_p": 0.9165,
+      "hist_adj_bh_q": 0.9805
     },
     "SHLD2": {
       "n_high": 21,
       "n_low": 146,
       "med_high": 3.6071,
       "med_low": 3.4871,
-      "auroc": 0.5049,
-      "mwu_p": 0.9442
+      "unadjusted_auroc": 0.5049,
+      "unadjusted_mwu_p": 0.9442,
+      "hist_adj_beta": 0.0361,
+      "hist_adj_p": 0.7749,
+      "hist_adj_bh_q": 0.9805
     },
     "id6_frac": {
       "n_high": 35,
       "n_low": 648,
       "med_high": 0.3068,
       "med_low": 0.0,
-      "auroc": 0.9391,
-      "mwu_p": 1.24e-88
+      "unadjusted_auroc": 0.9391,
+      "unadjusted_mwu_p": 1.24e-88
     },
     "sbs3_frac": {
       "n_high": 35,
       "n_low": 648,
       "med_high": 0.437,
       "med_low": 0.0,
-      "auroc": 0.792,
-      "mwu_p": 3.045e-24
+      "unadjusted_auroc": 0.792,
+      "unadjusted_mwu_p": 3.045e-24
     }
   },
-  "clonal_vs_subclonal_timing": {
+  "clonal_vs_subclonal_timing_exploratory_bias": {
+    "status_note": "Exploratory DEV methodological finding ONLY (removed from VAL_DEV primary endpoints per AUDIT 1 B4): uncalibrated negative short-read MAF baseline bias.",
     "clonal_del_median_bp": 11.0,
     "subclonal_del_median_bp": 19.0,
+    "pct_all_donors_delta_len20_lt0": 70.4,
+    "all_donors_delta_len20_median": -0.1094,
     "n_powered_clonal15_sub15_raw": 273,
     "n_powered_brca_biallelic_raw": 27,
     "raw_all_delta_median": -0.1454,
     "raw_brca_delta_median": -0.1134,
     "n_powered_len20": 117,
     "n_powered_brca_len20": 19,
+    "pct_powered_len20_delta_lt0": 91.5,
+    "pct_powered_len20_ci95_excludes_0": 55.6,
+    "spearman_delta_len20_vs_pi_clonal": {
+      "rho": -0.3124,
+      "p": 0.0006046
+    },
     "len20_all_delta_median": -0.1866,
     "len20_all_delta_iqr": [
       -0.2707,
@@ -381,156 +592,6 @@
     "len20_brca_delta_iqr": [
       -0.2108,
       -0.1232
-    ],
-    "n_candidate_reversion_len20_ci95_lt0": 21,
-    "n_candidate_rising_len20_ci95_gt0": 2,
-    "candidate_reversions_len20": [
-      {
-        "icgc_donor_id": "DO1002",
-        "histology": "Breast-AdenoCA",
-        "brca_driver": true,
-        "n_clonal_len20_bio": 133.96,
-        "n_subclonal_len20_bio": 53.98,
-        "pi_tmej_clonal_len20": 0.9668,
-        "pi_tmej_subclonal_len20": 0.8303,
-        "delta_tmej_len20": -0.1365,
-        "delta_len20_ci95_lo": -0.2493,
-        "delta_len20_ci95_hi": -0.0451
-      },
-      {
-        "icgc_donor_id": "DO218150",
-        "histology": "Breast-AdenoCA",
-        "brca_driver": true,
-        "n_clonal_len20_bio": 105.91,
-        "n_subclonal_len20_bio": 22.92,
-        "pi_tmej_clonal_len20": 0.9373,
-        "pi_tmej_subclonal_len20": 0.6464,
-        "delta_tmej_len20": -0.2908,
-        "delta_len20_ci95_lo": -0.489,
-        "delta_len20_ci95_hi": -0.112
-      },
-      {
-        "icgc_donor_id": "DO218684",
-        "histology": "Breast-AdenoCA",
-        "brca_driver": true,
-        "n_clonal_len20_bio": 154.61,
-        "n_subclonal_len20_bio": 20.98,
-        "pi_tmej_clonal_len20": 0.9594,
-        "pi_tmej_subclonal_len20": 0.71,
-        "delta_tmej_len20": -0.2494,
-        "delta_len20_ci95_lo": -0.4518,
-        "delta_len20_ci95_hi": -0.0833
-      },
-      {
-        "icgc_donor_id": "DO221544",
-        "histology": "Panc-AdenoCA",
-        "brca_driver": true,
-        "n_clonal_len20_bio": 173.88,
-        "n_subclonal_len20_bio": 68.87,
-        "pi_tmej_clonal_len20": 0.8064,
-        "pi_tmej_subclonal_len20": 0.5357,
-        "delta_tmej_len20": -0.2707,
-        "delta_len20_ci95_lo": -0.4042,
-        "delta_len20_ci95_hi": -0.1448
-      },
-      {
-        "icgc_donor_id": "DO221547",
-        "histology": "Panc-AdenoCA",
-        "brca_driver": true,
-        "n_clonal_len20_bio": 226.91,
-        "n_subclonal_len20_bio": 125.69,
-        "pi_tmej_clonal_len20": 0.9845,
-        "pi_tmej_subclonal_len20": 0.889,
-        "delta_tmej_len20": -0.0955,
-        "delta_len20_ci95_lo": -0.1579,
-        "delta_len20_ci95_hi": -0.0451
-      },
-      {
-        "icgc_donor_id": "DO23522",
-        "histology": "Liver-HCC",
-        "brca_driver": false,
-        "n_clonal_len20_bio": 35.59,
-        "n_subclonal_len20_bio": 16.76,
-        "pi_tmej_clonal_len20": 0.8019,
-        "pi_tmej_subclonal_len20": 0.2055,
-        "delta_tmej_len20": -0.5965,
-        "delta_len20_ci95_lo": -0.7879,
-        "delta_len20_ci95_hi": -0.3528
-      },
-      {
-        "icgc_donor_id": "DO27779",
-        "histology": "Lymph-BNHL",
-        "brca_driver": false,
-        "n_clonal_len20_bio": 145.8,
-        "n_subclonal_len20_bio": 40.24,
-        "pi_tmej_clonal_len20": 0.9118,
-        "pi_tmej_subclonal_len20": 0.6826,
-        "delta_tmej_len20": -0.2291,
-        "delta_len20_ci95_lo": -0.3802,
-        "delta_len20_ci95_hi": -0.093
-      },
-      {
-        "icgc_donor_id": "DO32831",
-        "histology": "Panc-AdenoCA",
-        "brca_driver": false,
-        "n_clonal_len20_bio": 133.93,
-        "n_subclonal_len20_bio": 16.0,
-        "pi_tmej_clonal_len20": 0.917,
-        "pi_tmej_subclonal_len20": 0.5903,
-        "delta_tmej_len20": -0.3267,
-        "delta_len20_ci95_lo": -0.5573,
-        "delta_len20_ci95_hi": -0.1148
-      },
-      {
-        "icgc_donor_id": "DO33008",
-        "histology": "Panc-AdenoCA",
-        "brca_driver": true,
-        "n_clonal_len20_bio": 114.91,
-        "n_subclonal_len20_bio": 54.92,
-        "pi_tmej_clonal_len20": 0.9679,
-        "pi_tmej_subclonal_len20": 0.809,
-        "delta_tmej_len20": -0.1589,
-        "delta_len20_ci95_lo": -0.274,
-        "delta_len20_ci95_hi": -0.0605
-      },
-      {
-        "icgc_donor_id": "DO34736",
-        "histology": "Panc-AdenoCA",
-        "brca_driver": false,
-        "n_clonal_len20_bio": 120.42,
-        "n_subclonal_len20_bio": 37.83,
-        "pi_tmej_clonal_len20": 0.927,
-        "pi_tmej_subclonal_len20": 0.6297,
-        "delta_tmej_len20": -0.2973,
-        "delta_len20_ci95_lo": -0.457,
-        "delta_len20_ci95_hi": -0.1438
-      }
-    ],
-    "candidate_rising_len20": [
-      {
-        "icgc_donor_id": "DO51051",
-        "histology": "Prost-AdenoCA",
-        "brca_driver": true,
-        "n_clonal_len20_bio": 21.95,
-        "n_subclonal_len20_bio": 51.9,
-        "pi_tmej_clonal_len20": 0.3798,
-        "pi_tmej_subclonal_len20": 0.7955,
-        "delta_tmej_len20": 0.4157,
-        "delta_len20_ci95_lo": 0.1891,
-        "delta_len20_ci95_hi": 0.6234
-      },
-      {
-        "icgc_donor_id": "DO52161",
-        "histology": "Panc-Endocrine",
-        "brca_driver": false,
-        "n_clonal_len20_bio": 16.96,
-        "n_subclonal_len20_bio": 22.24,
-        "pi_tmej_clonal_len20": 0.3163,
-        "pi_tmej_subclonal_len20": 0.7332,
-        "delta_tmej_len20": 0.4169,
-        "delta_len20_ci95_lo": 0.1291,
-        "delta_len20_ci95_hi": 0.6544
-      }
     ]
   }
 }

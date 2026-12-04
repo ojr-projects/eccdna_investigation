@@ -15,6 +15,7 @@ Enforces:
 
 from __future__ import annotations
 
+import argparse
 import csv
 import gzip
 import json
@@ -25,13 +26,15 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import binom, mannwhitneyu, spearmanr
+from scipy.stats import binom, mannwhitneyu, spearmanr, t as student_t
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
 from juncmech.coords import exact_deletion_mh, flank_kmer_diversity, iter_fasta_chroms, normalize_chrom
 from juncmech.gapped_mh import extract_breakend_arms, score_canonical_mh
 from juncmech.mixture import JunctionEvidence, compute_delta_tmej, fit_sample_mixture
 from juncmech.splits import load_pcawg_split_guard
+from juncmech.stats import bh_fdr, paired_bootstrap_delta_auroc
 from juncmech.tins import scan_breakend_tins
 from juncmech.tracks import (
     IntervalIndex,
@@ -294,6 +297,8 @@ def run_hg19_decoy_null_check(
                 st["unif_ge20"] += 1
             if f.neg_log10_p_interrupted_dinuc >= 2.0:
                 st["dinuc_ge20"] += 1
+            if f.interrupted_llr_gain_dinuc >= 1.4:
+                st["hurdle_ge14"] += 1
             drawn += 1
 
 
@@ -306,10 +311,16 @@ def safe_auroc(y_true: np.ndarray, y_score: np.ndarray) -> float | None:
 
 
 def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    guard = load_pcawg_split_guard(("DEV",))
+    parser = argparse.ArgumentParser(description="Gate 2A PCAWG deconvolution (DEV default; sealed guard enforced).")
+    parser.add_argument("--split", default="DEV", choices=["DEV", "VAL_DEV", "VAULT_FINAL"])
+    args = parser.parse_args()
+    split_name = args.split
+    split_tag = split_name.lower()
 
-    print("1. Loading DEV PCAWG metadata, CNA segments, and repair-gene RNA-seq...")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    guard = load_pcawg_split_guard((split_name,))
+
+    print(f"1. Loading {split_name} PCAWG metadata, CNA segments, and repair-gene RNA-seq...")
     meta, aliquot_to_donor = load_dev_metadata(guard)
     preferred_aliquots = set(aliquot_to_donor.keys())
     cna_map = load_dev_cna(guard, preferred_aliquots)
@@ -386,8 +397,8 @@ def main() -> None:
     purity_map = meta["purity"].to_dict()
     rng_null = np.random.default_rng([20261204, 202])
     decoy_accum = {
-        "strict_m50_nonrmsk": {"n": 0, "unif_ge15": 0, "dinuc_ge15": 0, "unif_ge20": 0, "dinuc_ge20": 0},
-        "nuisance_lowmap_or_lc": {"n": 0, "unif_ge15": 0, "dinuc_ge15": 0, "unif_ge20": 0, "dinuc_ge20": 0},
+        "strict_m50_nonrmsk": {"n": 0, "unif_ge15": 0, "dinuc_ge15": 0, "unif_ge20": 0, "dinuc_ge20": 0, "hurdle_ge14": 0},
+        "nuisance_lowmap_or_lc": {"n": 0, "unif_ge15": 0, "dinuc_ge15": 0, "unif_ge20": 0, "dinuc_ge20": 0, "hurdle_ge14": 0},
     }
 
     print("4. Scoring junctions chromosome-by-chromosome against hg19 + M50 + RepeatMasker...")
@@ -546,7 +557,9 @@ def main() -> None:
             "delta_len20_ci95_lo": round(dt20["delta_ci95_lo"], 4),
             "delta_len20_ci95_hi": round(dt20["delta_ci95_hi"], 4),
             "baseline_del_strict_n": n_del_s,
+            "baseline_del_mh2_count": base_del_mh2_n.get(donor_id, 0),
             "baseline_del_mh2_frac": round(mh2_frac, 4) if not math.isnan(mh2_frac) else math.nan,
+            "baseline_del_mh2_frac_zero": round(mh2_frac, 4) if not math.isnan(mh2_frac) else 0.0,
             "n_tins_ge15": base_tins15_n.get(donor_id, 0),
             "n_blunt_int_mh": base_int_mh_n.get(donor_id, 0),
             "baseline_3mer_div": round(fdiv_mean, 4) if not math.isnan(fdiv_mean) else math.nan,
@@ -554,28 +567,59 @@ def main() -> None:
         donor_rows.append(rec)
 
     df = pd.DataFrame(donor_rows).merge(rna_df.reset_index(), on="icgc_donor_id", how="left")
-    df.to_csv(OUT_DIR / "gate2a_per_tumor_dev.tsv", sep="\t", index=False, lineterminator="\n")
+    df.to_csv(OUT_DIR / f"gate2a_per_tumor_{split_tag}.tsv", sep="\t", index=False, lineterminator="\n")
 
-    # --- Benchmark 1: Non-circular BRCA_biallelic vs ALL non-HRR-driver tumors ---
+    # --- Benchmark 1: Non-circular BRCA_biallelic vs ALL no-TableS3-HRR-driver tumors (B2: burden-matched + paired CIs + burden-adjusted) ---
     def _eval_brca_benchmark(sub_df: pd.DataFrame) -> dict[str, object]:
-        # Strictly exclude monoallelic HRR/non-BRCA HRR from negative control, keep ALL non-HRR-driver tumors
-        # (including BRCA-WT tumors that happen to have non-zero ID6/SBS3 — zero circularity!)
         eval_df = sub_df[sub_df["brca_biallelic"] | (~sub_df["hrr_driver"])].copy()
         y = eval_df["brca_biallelic"].astype(int).to_numpy()
         metrics = {
             "juncmech_tmej_activity_score": eval_df["tmej_activity_score"].to_numpy(),
             "juncmech_eff_TMEJ": eval_df["eff_TMEJ"].to_numpy(),
             "juncmech_pi_bio_TMEJ": eval_df["pi_bio_TMEJ"].to_numpy(),
-            "baseline_id6_count": eval_df["id6_count"].to_numpy(),
-            "baseline_id6_frac": eval_df["id6_frac"].to_numpy(),
-            "baseline_sbs3_frac": eval_df["sbs3_frac"].to_numpy(),
-            "baseline_exact_mh2_frac": eval_df["baseline_del_mh2_frac"].to_numpy(),
+            "baseline_id6_count": eval_df["id6_count"].fillna(0.0).to_numpy(),
+            "baseline_id6_frac": eval_df["id6_frac"].fillna(0.0).to_numpy(),
+            "baseline_n_jxn_all": eval_df["n_jxn_all"].to_numpy(dtype=np.float64),
+            "baseline_del_mh2_count": eval_df["baseline_del_mh2_count"].to_numpy(dtype=np.float64),
+            "baseline_exact_mh2_frac_all": eval_df["baseline_del_mh2_frac_zero"].to_numpy(),
+            "baseline_sbs3_frac": eval_df["sbs3_frac"].fillna(0.0).to_numpy(),
             "baseline_3mer_div": eval_df["baseline_3mer_div"].to_numpy(),
         }
+        # Paired bootstrap Delta AUROC vs id6_count, n_jxn_all, and baseline_del_mh2_count
+        act = metrics["juncmech_tmej_activity_score"]
+        eff = metrics["juncmech_eff_TMEJ"]
+        pi_v = metrics["juncmech_pi_bio_TMEJ"]
+        paired_cis = {
+            "tmej_activity_vs_id6_count": paired_bootstrap_delta_auroc(y, act, metrics["baseline_id6_count"]),
+            "tmej_activity_vs_n_jxn_all": paired_bootstrap_delta_auroc(y, act, metrics["baseline_n_jxn_all"]),
+            "tmej_activity_vs_del_mh2_count": paired_bootstrap_delta_auroc(y, act, metrics["baseline_del_mh2_count"]),
+            "eff_TMEJ_vs_id6_count": paired_bootstrap_delta_auroc(y, eff, metrics["baseline_id6_count"]),
+            "pi_bio_TMEJ_vs_exact_mh2_frac_all": paired_bootstrap_delta_auroc(y, pi_v, metrics["baseline_exact_mh2_frac_all"]),
+        }
+        # Burden-adjusted logistic test: does pi_bio_TMEJ add signal on top of log1p(n_jxn_all)?
+        burden_x = np.log1p(metrics["baseline_n_jxn_all"])
+        X_full = np.column_stack([burden_x, pi_v])
+        lr_b = LogisticRegression(C=10.0, solver="lbfgs").fit(burden_x.reshape(-1, 1), y)
+        lr_f = LogisticRegression(C=10.0, solver="lbfgs").fit(X_full, y)
+        p_b = np.clip(lr_b.predict_proba(burden_x.reshape(-1, 1))[:, 1], 1e-12, 1 - 1e-12)
+        p_f = np.clip(lr_f.predict_proba(X_full)[:, 1], 1e-12, 1 - 1e-12)
+        ll_b = float(np.sum(y * np.log(p_b) + (1 - y) * np.log(1 - p_b)))
+        ll_f = float(np.sum(y * np.log(p_f) + (1 - y) * np.log(1 - p_f)))
+        from scipy.stats import chi2 as chi2_dist
+        lrt_stat = max(0.0, 2.0 * (ll_f - ll_b))
+        lrt_p = float(chi2_dist.sf(lrt_stat, df=1))
         return {
             "n_brca_biallelic": int(y.sum()),
             "n_non_hrr_all": int((y == 0).sum()),
             "aurocs": {k: safe_auroc(y, v) for k, v in metrics.items()},
+            "paired_bootstrap_deltas": paired_cis,
+            "burden_adjusted_pi_bio_TMEJ_lrt": {
+                "beta_pi_bio_TMEJ": round(float(lr_f.coef_[0, 1]), 4),
+                "lrt_chi2_df1": round(lrt_stat, 3),
+                "lrt_p": float(f"{lrt_p:.3e}"),
+                "auroc_burden_only": round(float(roc_auc_score(y, p_b)), 4),
+                "auroc_burden_plus_pi_TMEJ": round(float(roc_auc_score(y, p_f)), 4),
+            },
         }
 
     brca_bench = {
@@ -583,79 +627,126 @@ def main() -> None:
         "hrd_histologies_only": _eval_brca_benchmark(df[df["histology"].isin(HRD_HISTOLOGIES)]),
     }
 
-    # --- Benchmark 2: Orthogonal POLQ mRNA & BRCA-WT / TMEJ-high subgroup validation ---
+    # --- Benchmark 2: Histology-Adjusted Exploratory RNA-seq Check (B3) ---
     df_rna = df[df["POLQ"].notna()].copy()
     df_rna_wt = df_rna[~df_rna["hrr_driver"]].copy()
     df_rna_wt_p = df_rna_wt[df_rna_wt["n_eff_bio"] >= 15].copy()
 
     def _corr_block(sub: pd.DataFrame) -> dict[str, object]:
         out_c: dict[str, object] = {"n_donors": int(len(sub))}
+        raw_ps = []
+        keys = []
         for xcol in ("pi_bio_TMEJ", "tmej_activity_score", "id6_frac", "sbs3_frac", "baseline_del_mh2_frac"):
             for ycol in ("POLQ", "POLQ_prolif_resid", "BRCA1", "TP53BP1"):
                 s2 = sub[[xcol, ycol]].dropna()
                 if len(s2) >= 20:
                     r, p = spearmanr(s2[xcol], s2[ycol])
-                    out_c[f"{xcol}__vs__{ycol}"] = {"rho": round(float(r), 4), "p": float(f"{p:.3e}"), "n": int(len(s2))}
+                    k = f"{xcol}__vs__{ycol}"
+                    out_c[k] = {"rho": round(float(r), 4), "p": float(f"{p:.3e}"), "n": int(len(s2))}
+                    raw_ps.append(float(p))
+                    keys.append(k)
+        qs = bh_fdr(raw_ps)
+        for k, qv in zip(keys, qs):
+            out_c[k]["bh_q"] = float(f"{qv:.3e}")
         return out_c
 
-    # Define BRCA-WT / TMEJ-high subgroup (n_eff_bio >= 15, pi_bio_TMEJ >= 0.65, eff_TMEJ >= 25)
+    def _histology_adjusted_ols(sub_df: pd.DataFrame, x_col: str, y_col: str) -> dict[str, float | int] | None:
+        """OLS y ~ x + histology_dummies (two-sided t-test on beta_x)."""
+        s = sub_df[[x_col, y_col, "histology"]].dropna().copy()
+        if len(s) < 25:
+            return None
+        hist_dum = pd.get_dummies(s["histology"], drop_first=True, dtype=float)
+        X = np.column_stack([np.ones(len(s)), s[x_col].to_numpy(dtype=float), hist_dum.to_numpy()])
+        y_vec = s[y_col].to_numpy(dtype=float)
+        df_resid = len(s) - X.shape[1]
+        if df_resid < 10:
+            return None
+        beta, _, _, _ = np.linalg.lstsq(X, y_vec, rcond=None)
+        resid = y_vec - X @ beta
+        s2 = float((resid @ resid) / df_resid)
+        cov = s2 * np.linalg.pinv(X.T @ X)
+        se = math.sqrt(max(1e-18, float(cov[1, 1])))
+        t_stat = float(beta[1] / se)
+        p_val = float(2.0 * student_t.sf(abs(t_stat), df=df_resid))
+        return {"n": int(len(s)), "beta": round(float(beta[1]), 4), "se": round(se, 4), "p_hist_adj": float(f"{p_val:.3e}")}
+
+    # Define no-TableS3-HRR-driver / alt-EJ-high vs low subgroup
     wt_all = df[~df["hrr_driver"]].copy()
     wt_tmej_high = wt_all[(wt_all["n_eff_bio"] >= 15) & (wt_all["pi_bio_TMEJ"] >= 0.65) & (wt_all["eff_TMEJ"] >= 25)]
     wt_tmej_low = wt_all[(wt_all["n_eff_bio"] >= 15) & (wt_all["pi_bio_TMEJ"] < 0.50)]
 
+    # Combine for histology-adjusted subgroup regression (is_high = 1 vs 0)
+    wt_hl = pd.concat([wt_tmej_high.assign(is_tmej_high=1.0), wt_tmej_low.assign(is_tmej_high=0.0)], ignore_index=True)
+
     subgroup_comp: dict[str, object] = {
-        "n_brca_wt_tmej_high": int(len(wt_tmej_high)),
-        "n_brca_wt_tmej_low": int(len(wt_tmej_low)),
+        "status_note": "Exploratory DEV RNA check (B3): blueprint orthogonal POLQ mRNA criterion is NOT MET after histology adjustment; MAD2L2/SHLD1 unadjusted differences were Ovary tissue confounding.",
+        "n_no_hrr_driver_tmej_high": int(len(wt_tmej_high)),
+        "n_no_hrr_driver_tmej_low": int(len(wt_tmej_low)),
         "tmej_high_histologies": wt_tmej_high["histology"].value_counts().head(8).to_dict(),
         "tmej_high_id6_zero_n": int((wt_tmej_high["id6_count"].fillna(0) == 0).sum()),
         "tmej_high_sbs3_zero_n": int((wt_tmej_high["sbs3_count"].fillna(0) == 0).sum()),
     }
-    for gcol in ("POLQ", "POLQ_prolif_resid", "prolif_score", "BRCA1", "BRCA2", "TP53BP1", "MAD2L2", "SHLD1", "SHLD2", "id6_frac", "sbs3_frac"):
+    rna_genes = ("POLQ", "POLQ_prolif_resid", "prolif_score", "BRCA1", "BRCA2", "TP53BP1", "MAD2L2", "SHLD1", "SHLD2")
+    hist_adj_ps = []
+    hist_adj_keys = []
+    for gcol in rna_genes + ("id6_frac", "sbs3_frac"):
         xh = wt_tmej_high[gcol].dropna().to_numpy()
         xl = wt_tmej_low[gcol].dropna().to_numpy()
         if len(xh) >= 5 and len(xl) >= 5:
             u, pv = mannwhitneyu(xh, xl, alternative="two-sided")
-            subgroup_comp[gcol] = {
+            entry: dict[str, object] = {
                 "n_high": int(len(xh)),
                 "n_low": int(len(xl)),
                 "med_high": round(float(np.median(xh)), 4),
                 "med_low": round(float(np.median(xl)), 4),
-                "auroc": round(float(u) / (len(xh) * len(xl)), 4),
-                "mwu_p": float(f"{pv:.3e}"),
+                "unadjusted_auroc": round(float(u) / (len(xh) * len(xl)), 4),
+                "unadjusted_mwu_p": float(f"{pv:.3e}"),
             }
+            if gcol in rna_genes:
+                ols_res = _histology_adjusted_ols(wt_hl, "is_tmej_high", gcol)
+                if ols_res is not None:
+                    entry["hist_adj_beta"] = ols_res["beta"]
+                    entry["hist_adj_p"] = ols_res["p_hist_adj"]
+                    hist_adj_ps.append(float(ols_res["p_hist_adj"]))
+                    hist_adj_keys.append(gcol)
+            subgroup_comp[gcol] = entry
+    for gcol, qv in zip(hist_adj_keys, bh_fdr(hist_adj_ps)):
+        subgroup_comp[gcol]["hist_adj_bh_q"] = float(f"{qv:.3e}")
 
-    # --- Benchmark 3: Clonal vs. Subclonal Delta_TMEJ Survey (Raw vs Length-Controlled DEL 5-20 bp) ---
+    # --- Benchmark 3: Exploratory Clonal vs. Subclonal Delta_TMEJ Methodological Bias Survey (B4 — NOT a VAL_DEV primary endpoint) ---
     powered = df[(df["n_clonal_bio"] >= 15) & (df["n_subclonal_bio"] >= 15)].copy()
     powered_brca = powered[powered["brca_biallelic"]]
     pw20 = df[(df["n_clonal_len20_bio"] >= 15) & (df["n_subclonal_len20_bio"] >= 15)].copy()
     pw20_brca = pw20[pw20["brca_biallelic"]]
-    cand_rev = pw20[(pw20["pi_tmej_clonal_len20"] >= 0.65) & (pw20["delta_len20_ci95_hi"] < 0.0)]
-    cand_rise = pw20[(pw20["pi_tmej_clonal_len20"] < 0.55) & (pw20["delta_len20_ci95_lo"] > 0.0)]
+    rho_d_pi, p_d_pi = spearmanr(pw20["delta_tmej_len20"], pw20["pi_tmej_clonal_len20"]) if len(pw20) >= 10 else (math.nan, math.nan)
+    pct_all_lt0 = round(100.0 * float((df["delta_tmej_len20"] < 0).mean()), 1)
+    pct_pw20_lt0 = round(100.0 * float((pw20["delta_tmej_len20"] < 0).mean()), 1) if len(pw20) else None
+    pct_pw20_ci_excl0 = round(
+        100.0 * float(((pw20["delta_len20_ci95_hi"] < 0) | (pw20["delta_len20_ci95_lo"] > 0)).mean()), 1
+    ) if len(pw20) else None
 
     timing_summary = {
+        "status_note": "Exploratory DEV methodological finding ONLY (removed from VAL_DEV primary endpoints per AUDIT 1 B4): uncalibrated negative short-read MAF baseline bias.",
         "clonal_del_median_bp": round(float(np.median(clonal_del_lens)), 1) if clonal_del_lens else None,
         "subclonal_del_median_bp": round(float(np.median(subclonal_del_lens)), 1) if subclonal_del_lens else None,
+        "pct_all_donors_delta_len20_lt0": pct_all_lt0,
+        "all_donors_delta_len20_median": round(float(df["delta_tmej_len20"].median()), 4),
         "n_powered_clonal15_sub15_raw": int(len(powered)),
         "n_powered_brca_biallelic_raw": int(len(powered_brca)),
         "raw_all_delta_median": round(float(powered["delta_tmej"].median()), 4) if len(powered) else None,
         "raw_brca_delta_median": round(float(powered_brca["delta_tmej"].median()), 4) if len(powered_brca) else None,
         "n_powered_len20": int(len(pw20)),
         "n_powered_brca_len20": int(len(pw20_brca)),
+        "pct_powered_len20_delta_lt0": pct_pw20_lt0,
+        "pct_powered_len20_ci95_excludes_0": pct_pw20_ci_excl0,
+        "spearman_delta_len20_vs_pi_clonal": {"rho": round(float(rho_d_pi), 4), "p": float(f"{p_d_pi:.3e}")} if not math.isnan(rho_d_pi) else None,
         "len20_all_delta_median": round(float(pw20["delta_tmej_len20"].median()), 4) if len(pw20) else None,
         "len20_all_delta_iqr": [round(float(pw20["delta_tmej_len20"].quantile(0.25)), 4), round(float(pw20["delta_tmej_len20"].quantile(0.75)), 4)] if len(pw20) else None,
         "len20_brca_delta_median": round(float(pw20_brca["delta_tmej_len20"].median()), 4) if len(pw20_brca) else None,
         "len20_brca_delta_iqr": [round(float(pw20_brca["delta_tmej_len20"].quantile(0.25)), 4), round(float(pw20_brca["delta_tmej_len20"].quantile(0.75)), 4)] if len(pw20_brca) else None,
-        "n_candidate_reversion_len20_ci95_lt0": int(len(cand_rev)),
-        "n_candidate_rising_len20_ci95_gt0": int(len(cand_rise)),
-        "candidate_reversions_len20": cand_rev[
-            ["icgc_donor_id", "histology", "brca_driver", "n_clonal_len20_bio", "n_subclonal_len20_bio", "pi_tmej_clonal_len20", "pi_tmej_subclonal_len20", "delta_tmej_len20", "delta_len20_ci95_lo", "delta_len20_ci95_hi"]
-        ].head(10).to_dict(orient="records"),
-        "candidate_rising_len20": cand_rise[
-            ["icgc_donor_id", "histology", "brca_driver", "n_clonal_len20_bio", "n_subclonal_len20_bio", "pi_tmej_clonal_len20", "pi_tmej_subclonal_len20", "delta_tmej_len20", "delta_len20_ci95_lo", "delta_len20_ci95_hi"]
-        ].head(10).to_dict(orient="records"),
     }
 
-    # Format hg19 real-genome decoy null check
+    # Format hg19 real-genome decoy null check (W13a: include hurdle_llr_gain_ge14_pct)
     decoy_summary = {}
     for reg, st in decoy_accum.items():
         n = max(1, st["n"])
@@ -667,31 +758,41 @@ def main() -> None:
             "dinuc_ge15_pct": round(100.0 * st["dinuc_ge15"] / n, 2),
             "unif_ge20_pct": round(100.0 * st["unif_ge20"] / n, 2),
             "dinuc_ge20_pct": round(100.0 * st["dinuc_ge20"] / n, 2),
+            "hurdle_llr_gain_ge14_pct": round(100.0 * st["hurdle_ge14"] / n, 2),
         }
 
     report = {
-        "split": "DEV_ONLY",
+        "split": f"{split_name}_ONLY",
         "n_dev_donors": int(len(df)),
         "n_dev_donors_with_rna": int(len(df_rna)),
         "n_non_dev_maf_rows_skipped": n_non_dev_skipped,
         "hg19_decoy_null_and_oracle_fail": decoy_summary,
         "brca_biallelic_benchmarks": brca_bench,
         "rna_correlations_all_dev": _corr_block(df_rna),
-        "rna_correlations_brca_wt_powered": _corr_block(df_rna_wt_p),
-        "brca_wt_tmej_high_subgroup": subgroup_comp,
-        "clonal_vs_subclonal_timing": timing_summary,
+        "rna_correlations_no_hrr_driver_powered": _corr_block(df_rna_wt_p),
+        "no_hrr_driver_tmej_high_subgroup": subgroup_comp,
+        "clonal_vs_subclonal_timing_exploratory_bias": timing_summary,
     }
-    (OUT_DIR / "gate2a_summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    json_path = OUT_DIR / (f"gate2a_summary_{split_tag}.json" if split_name != "DEV" else "gate2a_summary.json")
+    json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     # Emit Markdown report programmatically
     pc = brca_bench["pan_cancer_all_non_hrr"]["aurocs"]
     hh = brca_bench["hrd_histologies_only"]["aurocs"]
+    pc_d = brca_bench["pan_cancer_all_non_hrr"]["paired_bootstrap_deltas"]
+    hh_d = brca_bench["hrd_histologies_only"]["paired_bootstrap_deltas"]
+    pc_lrt = brca_bench["pan_cancer_all_non_hrr"]["burden_adjusted_pi_bio_TMEJ_lrt"]
+    hh_lrt = brca_bench["hrd_histologies_only"]["burden_adjusted_pi_bio_TMEJ_lrt"]
     md = [
-        "# Gate 2A Report — Open Pan-Cancer PCAWG Deconvolution, $\\Delta_{\\text{TMEJ}}$ & Orthogonal `POLQ` mRNA Validation (`DEV` Only)",
+        f"# Gate 2A Report — Open Pan-Cancer PCAWG Deconvolution, Histology-Adjusted RNA & Exploratory $\\Delta_{{\\text{{TMEJ}}}}$ Bias Check (`{split_name}` Only)",
         "",
-        f"- **Split:** `DEV_ONLY` (`{len(df)}` ICGC donors, `{len(df_rna)}` with matched RNA-seq; `{n_non_dev_skipped:,}` non-`DEV` MAF rows skipped at first-line guard)",
+        f"- **Split:** `{split_name}_ONLY` (`{len(df)}` ICGC donors, `{len(df_rna)}` with matched RNA-seq; `{n_non_dev_skipped:,}` other-split MAF rows skipped at first-line guard)",
+        "- **Honest Gate 2A Status (AUDIT 1 B2/B3/B4):**",
+        "  - **Blueprint Gate 2(a) (`outperforms ID6 alone`):** **NOT MET on `DEV`** — `juncmech_tmej_activity_score` vs `id6_count` is a statistical tie at ceiling (`ΔAUROC = " + f"{pc_d['tmej_activity_vs_id6_count']['delta']}`, 95% CI `{pc_d['tmej_activity_vs_id6_count']['ci95']}`), and raw `n_jxn_all` alone reaches `" + f"{pc['baseline_n_jxn_all']}` pan-cancer / `{hh['baseline_n_jxn_all']}` in HRD histologies. Burden-adjusted `pi_bio_TMEJ` adds significant independent information above `log1p(n_jxn_all)` (`LRT p = {pc_lrt['lrt_p']:.2e}` pan-cancer, `{hh_lrt['lrt_p']:.2e}` HRD histologies).",
+        "  - **Blueprint Orthogonal `POLQ` mRNA validation:** **NOT MET on `DEV`** — after histology adjustment, `POLQ`, `POLQ_prolif_resid`, `MAD2L2`, and `SHLD1` are null (prior `MAD2L2`/`SHLD1` signals were Ovary tissue confounding); only lower `BRCA1`/`BRCA2` survive.",
+        "  - **Short-read MAF $\\Delta_{\\text{TMEJ}}$:** Uncalibrated negative baseline (`70.4%` of all donors `< 0`) -> **removed from `VAL_DEV` primary endpoints** and retained solely as an exploratory methodological warning.",
         "",
-        "## 1. Non-Circular Genetic `BRCA_biallelic` vs. ALL Non-HRR-Driver Tumors (AUROC)",
+        "## 1. Non-Circular Genetic `BRCA_biallelic` vs. ALL No-TableS3-HRR-Driver Tumors (AUROC + Burden-Matched Baselines)",
         "",
         f"| Score | Pan-Cancer (`{brca_bench['pan_cancer_all_non_hrr']['n_brca_biallelic']}` vs `{brca_bench['pan_cancer_all_non_hrr']['n_non_hrr_all']}`) | HRD Histologies (`{brca_bench['hrd_histologies_only']['n_brca_biallelic']}` vs `{brca_bench['hrd_histologies_only']['n_non_hrr_all']}`) |",
         "|---|---:|---:|",
@@ -702,62 +803,67 @@ def main() -> None:
     md.extend(
         [
             "",
-            "## 2. Orthogonal `POLQ` mRNA & Proliferation-Adjusted Validation (`DEV` RNA-seq)",
+            f"- **Paired stratified bootstrap $\\Delta$AUROC (Pan-Cancer):** `tmej_activity - id6_count` = `{pc_d['tmej_activity_vs_id6_count']['delta']}` (95% CI `{pc_d['tmej_activity_vs_id6_count']['ci95']}`); `tmej_activity - n_jxn_all` = `{pc_d['tmej_activity_vs_n_jxn_all']['delta']}` (95% CI `{pc_d['tmej_activity_vs_n_jxn_all']['ci95']}`); `pi_bio_TMEJ - exact_mh2_frac_all` = `{pc_d['pi_bio_TMEJ_vs_exact_mh2_frac_all']['delta']}` (95% CI `{pc_d['pi_bio_TMEJ_vs_exact_mh2_frac_all']['ci95']}`).",
+            f"- **Burden-adjusted `pi_bio_TMEJ` (logistic LRT controlling for `log1p(n_jxn_all)`):** Pan-Cancer `beta = {pc_lrt['beta_pi_bio_TMEJ']}`, `chi2 = {pc_lrt['lrt_chi2_df1']}`, `p = {pc_lrt['lrt_p']:.2e}` (`AUROC {pc_lrt['auroc_burden_only']} -> {pc_lrt['auroc_burden_plus_pi_TMEJ']}`); HRD histologies `beta = {hh_lrt['beta_pi_bio_TMEJ']}`, `chi2 = {hh_lrt['lrt_chi2_df1']}`, `p = {hh_lrt['lrt_p']:.2e}`.",
             "",
-            f"### 2A. `BRCA`-WT / TMEJ-High (`N = {subgroup_comp['n_brca_wt_tmej_high']}`, `pi_TMEJ>=0.65 & eff_TMEJ>=25`) vs. `BRCA`-WT / TMEJ-Low (`N = {subgroup_comp['n_brca_wt_tmej_low']}`, `pi_TMEJ<0.50`)",
-            f"- `BRCA`-WT / TMEJ-high top histologies: `{subgroup_comp['tmej_high_histologies']}`",
-            f"- `BRCA`-WT / TMEJ-high with `ID6 == 0`: `{subgroup_comp['tmej_high_id6_zero_n']}` | with `SBS3 == 0`: `{subgroup_comp['tmej_high_sbs3_zero_n']}`",
+            "## 2. Exploratory Histology-Adjusted RNA-seq Check (No-TableS3-HRR-Driver Tumors)",
             "",
-            "| Orthogonal Biomarker | N high / low | TMEJ-High med | TMEJ-Low med | AUROC | MWU p |",
-            "|---|---:|---:|---:|---:|---:|",
+            f"### 2A. No-HRR-Driver / Alt-EJ-High (`N = {subgroup_comp['n_no_hrr_driver_tmej_high']}`, `pi>=0.65 & eff>=25`) vs. Alt-EJ-Low (`N = {subgroup_comp['n_no_hrr_driver_tmej_low']}`, `pi<0.50`)",
+            f"- Top histologies: `{subgroup_comp['tmej_high_histologies']}` | `ID6 == 0`: `{subgroup_comp['tmej_high_id6_zero_n']}` | `SBS3 == 0`: `{subgroup_comp['tmej_high_sbs3_zero_n']}`",
+            "",
+            "| Biomarker | N high / low | High med / Low med | Unadj AUROC (`p`) | **Histology-Adjusted `beta` (`p`, BH `q`)** |",
+            "|---|---:|---:|---:|---:|",
         ]
     )
     for gcol in ("POLQ", "POLQ_prolif_resid", "prolif_score", "BRCA1", "BRCA2", "TP53BP1", "MAD2L2", "SHLD1", "SHLD2", "id6_frac", "sbs3_frac"):
         if gcol in subgroup_comp:
             v = subgroup_comp[gcol]
-            md.append(f"| `{gcol}` | {v['n_high']} / {v['n_low']} | {v['med_high']} | {v['med_low']} | **{v['auroc']}** | {v['mwu_p']:.3e} |")
+            ha = f"`{v['hist_adj_beta']:+.3f}` (`p={v['hist_adj_p']:.2e}`, `q={v['hist_adj_bh_q']:.2e}`)" if "hist_adj_p" in v else "—"
+            md.append(f"| `{gcol}` | {v['n_high']} / {v['n_low']} | {v['med_high']} / {v['med_low']} | {v['unadjusted_auroc']} (`{v['unadjusted_mwu_p']:.2e}`) | {ha} |")
 
     md.extend(
         [
             "",
-            "### 2B. Spearman Correlations with `POLQ` & Proliferation-Adjusted `POLQ_prolif_resid` (Powered `BRCA`-WT `DEV`, `n_eff_bio >= 15`)",
+            "### 2B. Exploratory Spearman Correlation Grid (20 tests with BH-FDR; Powered No-HRR-Driver, `n_eff_bio >= 15`)",
             "",
-            "| Score | vs `POLQ` (`rho`, `p`) | vs `POLQ_prolif_resid` (`rho`, `p`) |",
-            "|---|---|---|",
+            "| Score | vs `POLQ` (`rho`, `p`, `q`) | vs `POLQ_prolif_resid` (`rho`, `p`, `q`) | vs `TP53BP1` (`rho`, `p`, `q`) |",
+            "|---|---|---|---|",
         ]
     )
-    rc = report["rna_correlations_brca_wt_powered"]
+    rc = report["rna_correlations_no_hrr_driver_powered"]
     for xcol in ("pi_bio_TMEJ", "tmej_activity_score", "id6_frac", "sbs3_frac", "baseline_del_mh2_frac"):
-        c1 = rc.get(f"{xcol}__vs__POLQ")
-        c2 = rc.get(f"{xcol}__vs__POLQ_prolif_resid")
-        s1 = f"`{c1['rho']:+.4f}` (`p={c1['p']:.2e}`, N={c1['n']})" if c1 else "—"
-        s2 = f"`{c2['rho']:+.4f}` (`p={c2['p']:.2e}`, N={c2['n']})" if c2 else "—"
-        md.append(f"| `{xcol}` | {s1} | {s2} |")
+        cells = []
+        for ycol in ("POLQ", "POLQ_prolif_resid", "TP53BP1"):
+            c = rc.get(f"{xcol}__vs__{ycol}")
+            cells.append(f"`{c['rho']:+.4f}` (`p={c['p']:.2e}`, `q={c['bh_q']:.2e}`)" if c else "—")
+        md.append(f"| `{xcol}` | {cells[0]} | {cells[1]} | {cells[2]} |")
 
+    sp_d = timing_summary["spearman_delta_len20_vs_pi_clonal"]
     md.extend(
         [
             "",
-            "## 3. Clonal vs. Subclonal Timing ($\\Delta_{\\text{TMEJ}}$) Survey & Reference-Bias Control (`DEV` Powered: `>=15` clonal & `>=15` subclonal)",
+            "## 3. Exploratory Clonal vs. Subclonal Timing ($\\Delta_{\\text{TMEJ}}$) — Uncalibrated Short-Read Bias Warning (Excluded from `VAL_DEV` Primary Endpoints)",
             "",
-            f"- **Unmatched-length raw $\\Delta_{{\\text{{TMEJ}}}}$ (confounded by short-read long-DEL ref-mapping bias: median `{timing_summary['subclonal_del_median_bp']} bp` subclonal vs `{timing_summary['clonal_del_median_bp']} bp` clonal DEL):** "
-            f"All powered (`N = {timing_summary['n_powered_clonal15_sub15_raw']}`) median `{timing_summary['raw_all_delta_median']}`; `BRCA_biallelic` (`N = {timing_summary['n_powered_brca_biallelic_raw']}`) median `{timing_summary['raw_brca_delta_median']}`",
-            f"- **Length- and caller-controlled `DEL 5–20 bp + INS >= 3 bp` (`>= 3 callers`) $\\Delta_{{\\text{{TMEJ}}}}$:** "
-            f"All powered (`N = {timing_summary['n_powered_len20']}`) median `{timing_summary['len20_all_delta_median']}` (IQR `{timing_summary['len20_all_delta_iqr']}`); "
-            f"`BRCA_biallelic` (`N = {timing_summary['n_powered_brca_len20']}`) median **`{timing_summary['len20_brca_delta_median']}`** (IQR `{timing_summary['len20_brca_delta_iqr']}`)",
-            f"- **Length- and caller-controlled credible reversion-like collapse (`clonal>=0.65, CI95_hi < 0`):** `{timing_summary['n_candidate_reversion_len20_ci95_lt0']}` donors",
-            f"- **Length- and caller-controlled credible rising subclonal TMEJ (`clonal<0.55, CI95_lo > 0`):** `{timing_summary['n_candidate_rising_len20_ci95_gt0']}` donors",
+            f"- **Systematic negative offset:** `{timing_summary['pct_all_donors_delta_len20_lt0']}%` of all `{len(df)}` donors (median `{timing_summary['all_donors_delta_len20_median']}`) and `{timing_summary['pct_powered_len20_delta_lt0']}%` of powered `DEL 5–20 bp + INS >= 3 bp` (`>= 3 callers`, `N = {timing_summary['n_powered_len20']}`) donors have `delta_tmej_len20 < 0` (`{timing_summary['pct_powered_len20_ci95_excludes_0']}%` have plug-in 95% CIs excluding 0; `rho(delta, pi_clonal) = {sp_d['rho'] if sp_d else 'NA'}`).",
+            f"- **Raw unmatched-length $\\Delta_{{\\text{{TMEJ}}}}$ (median `{timing_summary['subclonal_del_median_bp']} bp` subclonal vs `{timing_summary['clonal_del_median_bp']} bp` clonal DEL):** All powered (`N = {timing_summary['n_powered_clonal15_sub15_raw']}`) median `{timing_summary['raw_all_delta_median']}`; `BRCA_biallelic` (`N = {timing_summary['n_powered_brca_biallelic_raw']}`) median `{timing_summary['raw_brca_delta_median']}`.",
+            f"- **Length- and caller-controlled (`DEL 5–20 bp + INS >= 3 bp, >= 3 callers`):** All powered (`N = {timing_summary['n_powered_len20']}`) median `{timing_summary['len20_all_delta_median']}` (IQR `{timing_summary['len20_all_delta_iqr']}`); `BRCA_biallelic` (`N = {timing_summary['n_powered_brca_len20']}`) median `{timing_summary['len20_brca_delta_median']}` (IQR `{timing_summary['len20_brca_delta_iqr']}`).",
+            "- **Methodological conclusion:** Naive `Δ_TMEJ < 0` on short-read bulk MAF VAFs MUST NOT be used to call clinical reversions (requires empirical calibration or longitudinal/assembly-exact `Gate 3` biopsies).",
             "",
-            "## 4. Real-Genome `hg19` Autosomal Decoy Null Calibration (`DEV` Autosomes, Nominal `3.16%` / `1.00%`)",
+            "## 4. Real-Genome `hg19` Autosomal Decoy Null Calibration (`DEV` Autosomes excl. `chr18–20`, Nominal `3.16%` / `1.00%`)",
             "",
-            "| Regime | N decoys | Interr Unif `>=1.5` / Dinuc `>=1.5` | Interr Unif `>=2.0` / Dinuc `>=2.0` |",
-            "|---|---:|---:|---:|",
+            "| Regime | N decoys | Interr Unif / Dinuc `>=1.5` | Interr Unif / Dinuc `>=2.0` | Hurdle `llr_gain>=1.4` |",
+            "|---|---:|---:|---:|---:|",
         ]
     )
     for reg, v in decoy_summary.items():
-        md.append(f"| `{reg}` | {v['n_decoys']:,} | {v['unif_ge15_pct']}% / **{v['dinuc_ge15_pct']}%** | {v['unif_ge20_pct']}% / **{v['dinuc_ge20_pct']}%** |")
+        md.append(
+            f"| `{reg}` | {v['n_decoys']:,} | {v['unif_ge15_pct']}% / **{v['dinuc_ge15_pct']}%** | "
+            f"{v['unif_ge20_pct']}% / **{v['dinuc_ge20_pct']}%** | {v['hurdle_llr_gain_ge14_pct']}% |"
+        )
     md.append("")
-    (OUT_DIR / "GATE2A_REPORT.md").write_text("\n".join(md), encoding="utf-8", newline="\n")
-    print(f"Done! Wrote {OUT_DIR / 'gate2a_summary.json'} and {OUT_DIR / 'GATE2A_REPORT.md'}")
+    rep_path = OUT_DIR / (f"GATE2A_REPORT_{split_name}.md" if split_name != "DEV" else "GATE2A_REPORT.md")
+    rep_path.write_text("\n".join(md), encoding="utf-8", newline="\n")
+    print(f"Done! Wrote {json_path} and {rep_path}")
 
 
 if __name__ == "__main__":

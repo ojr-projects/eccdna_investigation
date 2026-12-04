@@ -33,6 +33,13 @@ from juncmech.splits import (
     load_hmf_amplicon_split_guard,
     load_pcawg_split_guard,
 )
+from juncmech.stats import (
+    bh_fdr,
+    paired_bootstrap_delta_auroc,
+    patient_cluster_bootstrap_pi,
+    patient_clustered_pathway_contrast,
+    wilson_ci,
+)
 from juncmech.tins import scan_breakend_tins, scan_exact_tins
 from juncmech.tracks import IntervalIndex, _merge_intervals, lookup_rmsk_families
 
@@ -577,6 +584,37 @@ class TestGate1AndMixture(unittest.TestCase):
         self.assertGreaterEqual(tf_ok2.flanking_mh_len, 6)
         self.assertEqual(tf_ok2.match_strand, "direct")
         self.assertGreater(tf_ok2.neg_log10_p_tins_dinuc, tf_wrong2.neg_log10_p_tins_dinuc + 2.0)
+
+
+    def test_stats_utilities(self) -> None:
+        lo, hi = wilson_ci(10, 100)
+        self.assertGreater(lo, 0.04)
+        self.assertLess(hi, 0.18)
+        self.assertEqual(wilson_ci(0, 0), (0.0, 1.0))
+
+        qs = bh_fdr([0.001, 0.02, 0.50, 0.80])
+        self.assertAlmostEqual(qs[0], 0.004, places=6)
+        self.assertAlmostEqual(qs[1], 0.04, places=6)
+        self.assertLessEqual(qs[2], qs[3])
+
+        y = np.array([1] * 20 + [0] * 20)
+        a = np.concatenate([np.linspace(0.6, 1.0, 20), np.linspace(0.0, 0.4, 20)])
+        b = np.concatenate([np.linspace(0.4, 0.7, 20), np.linspace(0.3, 0.6, 20)])
+        res = paired_bootstrap_delta_auroc(y, a, b, n_boot=300, seed=7)
+        self.assertGreater(res["delta"], 0.1)
+        self.assertGreater(res["ci95"][0], 0.0)
+
+        pids_a = [f"A{i}" for i in range(12) for _ in range(5)]
+        pids_b = [f"B{i}" for i in range(12) for _ in range(5)]
+        q_a = np.tile([0.1, 0.8, 0.05, 0.05, 0.0], (len(pids_a), 1))
+        q_b = np.tile([0.7, 0.2, 0.05, 0.05, 0.0], (len(pids_b), 1))
+        ci = patient_cluster_bootstrap_pi(pids_a, q_a, n_boot=200, seed=7)
+        self.assertAlmostEqual(ci["TMEJ"][0], 0.8, places=4)
+        ct = patient_clustered_pathway_contrast(
+            pids_a, q_a[:, 1], q_a[:, :4].sum(axis=1), pids_b, q_b[:, 1], q_b[:, :4].sum(axis=1), n_boot=300, seed=7
+        )
+        self.assertAlmostEqual(ct["cluster_diff"], 0.6, places=4)
+        self.assertLess(ct["cluster_boot_p"], 0.01)
 
 
 if __name__ == "__main__":

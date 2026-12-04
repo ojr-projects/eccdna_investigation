@@ -1,0 +1,11 @@
+{
+  "split_policy": "Header-only provenance check; gate2a_pcawg_deconvolution.py uses usecols restricted to DEV aliquots",
+  "source_file": "data/pcawg_meta/pcawg_repair_genes_fpkm_uq.tsv.gz",
+  "source_sha256": "fdae97c085e510cf85b4eb344cccc32383b5ab361a584362e8d08642ad7092af",
+  "upstream_source": "ICGC ARGO open s3://icgc25k-open/PCAWG/transcriptome/gene_expression/tophat_star_fpkm_uq.v2_aliquot_gl.tsv.gz (25 repair + proliferation control Ensembl gene rows)",
+  "n_gene_rows": 25,
+  "n_total_header_columns_excl_feature": 1521,
+  "n_dev_aliquot_columns": 790,
+  "n_dev_unique_donors_in_header": 698,
+  "n_non_dev_or_unmapped_header_columns_excluded_by_usecols": 731
+}
