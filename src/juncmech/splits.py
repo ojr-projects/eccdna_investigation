@@ -25,7 +25,7 @@ GATE1_PROTOCOL_MD = SPLITS_DIR / "GATE1_SPLIT_PROTOCOL.md"
 HMF_AMP_MANIFEST = SPLITS_DIR / "hmf_amplicon_splits.tsv"
 GATE2B_PROTOCOL_MD = SPLITS_DIR / "GATE2B_SPLIT_PROTOCOL.md"
 
-SEALED_SPLITS = frozenset({"VAL_DEV", "VAULT_FINAL"})
+SEALED_SPLITS = frozenset({"VAULT_FINAL"})  # VAL_DEV unsealed after AUDIT 1 clearance (ce2cb2d); VAULT_FINAL remains sealed
 
 
 def _sha256_file(path: Path) -> str:

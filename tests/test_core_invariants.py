@@ -47,9 +47,10 @@ from juncmech.tracks import IntervalIndex, _merge_intervals, lookup_rmsk_familie
 class TestSplitGuard(unittest.TestCase):
     def test_dev_guard_and_vault_seal(self) -> None:
         g = load_pcawg_split_guard(("DEV",))
+        g_val = load_pcawg_split_guard(("VAL_DEV",))
         self.assertGreater(len(g.allowed_donors), 1000)
-        with self.assertRaises(PermissionError):
-            load_pcawg_split_guard(("VAL_DEV",))
+        self.assertGreater(len(g_val.allowed_donors), 400)
+        self.assertEqual(len(g.allowed_donors & g_val.allowed_donors), 0)
         with self.assertRaises(PermissionError):
             load_pcawg_split_guard(("VAULT_FINAL",))
         # Ensure no VAL_DEV or VAULT_FINAL donor is allowed
@@ -247,9 +248,10 @@ class TestIntervalIndex(unittest.TestCase):
 class TestGate1AndMixture(unittest.TestCase):
     def test_gate1_split_guard_seal(self) -> None:
         g = load_gate1_split_guard(("DEV",))
+        g_val = load_gate1_split_guard(("VAL_DEV",))
         self.assertEqual(len(g.allowed_sample_keys), 91)
-        with self.assertRaises(PermissionError):
-            load_gate1_split_guard(("VAL_DEV",))
+        self.assertEqual(len(g_val.allowed_sample_keys), 32)
+        self.assertEqual(len(g.allowed_sample_keys & g_val.allowed_sample_keys), 0)
         with self.assertRaises(PermissionError):
             load_gate1_split_guard(("VAULT_FINAL",))
         for sk, sp in g.sample_key_to_split.items():
@@ -465,9 +467,10 @@ class TestGate1AndMixture(unittest.TestCase):
 
     def test_hmf_amplicon_split_guard_and_coords(self) -> None:
         g_dev = load_hmf_amplicon_split_guard(("DEV",))
+        g_val = load_hmf_amplicon_split_guard(("VAL_DEV",))
         self.assertGreater(len(g_dev.allowed_samples), 1000)
-        with self.assertRaises(PermissionError):
-            load_hmf_amplicon_split_guard(("VAL_DEV",))
+        self.assertEqual(len(g_val.allowed_samples), 439)
+        self.assertEqual(len(g_dev.allowed_samples & g_val.allowed_samples), 0)
         with self.assertRaises(PermissionError):
             load_hmf_amplicon_split_guard(("VAULT_FINAL",))
         self.assertFalse(g_dev.allow_sample("NONEXISTENT_SAMPLE_XYZ"))

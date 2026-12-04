@@ -102,6 +102,25 @@
 
 ---
 
+## Entry 006 — 2026-12-04 — v0.5.1 — Frozen `VAL_DEV` Replication (`AUDIT 2`, `VAULT_FINAL` Still Sealed)
+- **Execution:** After `AUDIT 1` cleared automatically at `ce2cb2d` (`v0.5.1`), unsealed `VAL_DEV` only in `src/juncmech/splits.py` (`SEALED_SPLITS = frozenset({"VAULT_FINAL"})`; 21/21 unit tests passing confirming `VAULT_FINAL` still raises `PermissionError`) and executed the **4 exact pre-registered frozen commands** from `docs/PREREG_VAL_DEV.md` with zero code or parameter modifications.
+- **Pre-Registered `VAL_DEV` Verdicts (`results/PREREG_EVAL_VAL_DEV.md` & `results/prereg_eval_val_dev.json`):** **`PARTIAL PASS (2 / 3 FAMILIES PASSED; 1 FAMILY FAILED)`**
+  - **Family 1 — Gate 1 (`svCapture`, `32` held-out samples, within-batch technical replication): `PASS`**
+    - `G1-P1`: **`AUROC = 0.9429`** vs `exact-MH 0.5857` (`Δ = +0.3571`, 95% CI `[0.0286, 0.6857]`, `Holm p = 0.0400`) -> **`PASS`**.
+    - `G1-P2`: `TINS` med active **`0.0595`** vs blocked **`0.0192`**, `POLQ_KO` med **`0.0000`**, `Holm p = 0.0400` -> **`PASS`**.
+  - **Family 2 — Gate 2A (`PCAWG` ICGC, `356` held-out donors): `PASS`**
+    - `G2A-P1`: `tmej_activity` **`0.9847`** vs `id6_count` **`0.9842`** (`Δ = +0.0005`, 95% CI `[-0.0059, 0.0069]`, NI margin `-0.01`, `Holm p = 0.0015`) -> **`PASS`**.
+    - `G2A-P2`: `pi_bio_TMEJ` **`0.9790`** vs `exact_mh2_frac_all` **`0.8918`** (`Δ = +0.0873`, 95% CI `[0.0500, 0.1304]`, `Holm p = 0.0010`) -> **`PASS`**.
+    - Secondary unpenalized LRTs replicate `DEV`: over `log1p(n_jxn_all)` `p = 4.04e-05`; over `histology + log1p(id6)` `p = 0.306` (null).
+  - **Family 3 — Gate 2B (`HMF AmpliconRepository`, `439` held-out patients): `FAIL`**
+    - `G2B-P1` (`ecDNA vs BFB deletion-like MMBIR-like`, `68` vs `53` disj pts): `-0.0126` (95% CI `[-0.0711, +0.0481]`, `BH q = 1.0`, pt MWU `p = 0.668`) -> **`CONTRADICTED`** (point estimate `<= 0` and 95% CI excludes `DEV` `+0.0957`!).
+    - `G2B-P2` (`ecDNA vs BFB inversion MMBIR-like`, `49` vs `30` disj pts): `+0.0335` (95% CI `[-0.0192, +0.0857]`, `BH q = 0.3435`) -> **`not replicated (inconclusive at low expected power)`**.
+    - `G2B-P3` (`ecDNA vs Linear deletion-like MMBIR-like`, `65` vs `71` disj pts): `+0.0428` (95% CI `[-0.0060, +0.0944]`, `BH q = 0.225`; pt MWU `+0.0585, p = 0.0106`) -> **`not replicated (inconclusive at low expected power)`**.
+- **Exploratory `VAL_DEV` Diagnosis of Family 3 Failure:** In `DEV`, `Heavily rearranged` `ecDNA` drove the `ecDNA` `MMBIR-like` spike (`0.201–0.236`), whereas in `VAL_DEV` `Heavily rearranged` `ecDNA` dropped to `0.035–0.047` (overall `ecDNA` `MMBIR-like` `0.067` vs `DEV 0.156`). Meanwhile, exploratory `VAL_DEV` `TINS` calibration (`18.45%` vs `1.26%` strict null, `14.6×`; nuisance explodes to `3.58%`), `Linear` `SSA` enrichment (`-0.109, q = 2.67e-03`), `FAN` `cNHEJ` enrichment (`-0.087, q = 2.67e-03`), and `BFB__foldback` `alt-EJ/TMEJ` (`0.874`) all held cleanly.
+- **Decision (per Pre-Registered Rule):** Per `docs/PREREG_VAL_DEV.md`, **ONLY Families 1 & 2 advance to `VAULT_FINAL` confirmatory claims** for `v0.5.1`; Family 3 (`ecDNA` `MMBIR-like` over `BFB`) is **retired** (contradicted on `G2B-P1`). Submit **`AUDIT 2`** (`docs/audit/HANDOFF_AUDIT_2.md`) to Claude Fable before deciding whether to run Option B (new `DEV`-only hypothesis) or proceed to `VAULT_FINAL` (`AUDIT 3`) on Families 1 & 2.
+
+---
+
 *(Template for future entries)*
 ```markdown
 ## Entry NNN — YYYY-MM-DD — v0.X — Short Descriptive Title
