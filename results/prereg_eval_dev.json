@@ -1,0 +1,177 @@
+{
+  "split": "DEV_ONLY",
+  "overall_decision_rule": "Overall PASS iff all 3 families pass; if a subset passes, only passing families advance to VAULT_FINAL.",
+  "overall_pass": true,
+  "family_1_gate1": {
+    "family": "Family 1 \u2014 Gate 1 (svCapture Within-Batch Technical Replication)",
+    "multiplicity": "Holm-Bonferroni across m = 2 (FWER alpha = 0.05)",
+    "decision_rule": "PASS iff BOTH G1-P1 and G1-P2 pass Holm p < 0.05 plus point constraints (AUROC >= 0.80, POLQ_KO TINS med <= 0.01)",
+    "n_active": 36,
+    "n_blocked": 14,
+    "endpoints": {
+      "G1-P1": {
+        "auroc_a": 0.9325,
+        "auroc_b": 0.5665,
+        "delta": 0.3661,
+        "ci95": [
+          0.1289,
+          0.6042
+        ],
+        "margin": 0.0,
+        "p_one_sided": 0.0009995,
+        "n_pos": 36,
+        "n_neg": 14,
+        "holm_p": 0.0009995,
+        "point_auroc_ge_080": true,
+        "pass": true
+      },
+      "G1-P2": {
+        "active_tins_med": 0.0695,
+        "blocked_tins_med": 0.0153,
+        "polq_ko_n": 7,
+        "polq_ko_tins_med": 0.0,
+        "p_one_sided_mwu": 7.9738e-05,
+        "holm_p": 0.00015948,
+        "polq_ko_med_le_001": true,
+        "pass": true
+      }
+    },
+    "family_pass": true
+  },
+  "family_2_gate2a": {
+    "family": "Family 2 \u2014 Gate 2A (PCAWG Short-Read MAF Non-Inferiority to ID6 & Superiority vs Exact-MH)",
+    "multiplicity": "Holm-Bonferroni across m = 2 (FWER alpha = 0.05)",
+    "decision_rule": "PASS iff BOTH G2A-P1 (non-inferiority vs id6_count within 0.01) and G2A-P2 (superiority vs exact-MH fraction) pass Holm p < 0.05",
+    "pivot_note": "Value beyond ID6 within histology is NOT established on DEV short-read MAFs (Steer 16); Family 2 tests non-inferiority to ID6 + superiority over 1-line exact-MH.",
+    "endpoints": {
+      "G2A-P1": {
+        "auroc_a": 0.9922,
+        "auroc_b": 0.9917,
+        "delta": 0.0005,
+        "ci95": [
+          -0.0017,
+          0.0024
+        ],
+        "margin": -0.01,
+        "p_one_sided": 0.00049975,
+        "n_pos": 29,
+        "n_neg": 1031,
+        "holm_p": 0.0009995,
+        "pass": true
+      },
+      "G2A-P2": {
+        "auroc_a": 0.9906,
+        "auroc_b": 0.9264,
+        "delta": 0.0642,
+        "ci95": [
+          0.041,
+          0.0906
+        ],
+        "margin": 0.0,
+        "p_one_sided": 0.00049975,
+        "n_pos": 29,
+        "n_neg": 1031,
+        "holm_p": 0.0009995,
+        "pass": true
+      }
+    },
+    "secondary_diagnostics_unpenalized": {
+      "pi_bio_TMEJ_noninferiority_vs_id6_frac_margin_001": {
+        "auroc_a": 0.9906,
+        "auroc_b": 0.991,
+        "delta": -0.0004,
+        "ci95": [
+          -0.0043,
+          0.0033
+        ],
+        "margin": -0.01,
+        "p_one_sided": 0.00049975,
+        "n_pos": 29,
+        "n_neg": 1031
+      },
+      "lrt_over_log1p_n_jxn_all": {
+        "beta_added": 11.2497,
+        "lrt_chi2_df1": 45.587,
+        "lrt_p": 1.46e-11,
+        "n": 1060,
+        "n_pos": 29
+      },
+      "lrt_over_log1p_n_jxn_plus_log1p_id6_count": {
+        "beta_added": 7.891,
+        "lrt_chi2_df1": 5.812,
+        "lrt_p": 0.01592,
+        "n": 1060,
+        "n_pos": 29
+      },
+      "lrt_over_histology_plus_log1p_id6_count": {
+        "beta_added": 4.9227,
+        "lrt_chi2_df1": 1.342,
+        "lrt_p": 0.2467,
+        "n": 373,
+        "n_pos": 29
+      }
+    },
+    "family_pass": true
+  },
+  "family_3_gate2b": {
+    "family": "Family 3 \u2014 Gate 2B (HMF AmpliconRepository Topology-Controlled MMBIR-like Contrasts)",
+    "estimand": "Fixed-uniform-prior (1/5) junction-weighted posterior mean (no per-patient Dirichlet shrinkage), with unweighted patient-level MWU as mandatory sensitivity",
+    "multiplicity": "BH-FDR across ONLY the m = 3 pre-registered Family 3 primaries (q < 0.05)",
+    "decision_rule": "PASS iff G2B-P1 passes BH q < 0.05 AND >= 2/3 primaries pass BH q < 0.05 in the pre-registered direction",
+    "endpoints": {
+      "G2B-P1": {
+        "contrast_key": "ecDNA_vs_BFB__deletion-like::MMBIR_like",
+        "n_pts_a": 187,
+        "n_pts_b": 163,
+        "cluster_diff": 0.0957,
+        "cluster_diff_ci95": [
+          0.0603,
+          0.1293
+        ],
+        "cluster_boot_p_two_sided": 0.0004998,
+        "patient_weighted_mean_diff": 0.0857,
+        "patient_weighted_mwu_p": 0.0002307,
+        "patient_weighted_concordant": true,
+        "bh_q_m3": 0.0014994,
+        "pass": true,
+        "status_label": "PASS (concordant junction- & patient-weighted)"
+      },
+      "G2B-P2": {
+        "contrast_key": "ecDNA_vs_BFB__inversion::MMBIR_like",
+        "n_pts_a": 173,
+        "n_pts_b": 89,
+        "cluster_diff": 0.0711,
+        "cluster_diff_ci95": [
+          0.0207,
+          0.1154
+        ],
+        "cluster_boot_p_two_sided": 0.003,
+        "patient_weighted_mean_diff": 0.0375,
+        "patient_weighted_mwu_p": 0.01571,
+        "patient_weighted_concordant": true,
+        "bh_q_m3": 0.003,
+        "pass": true,
+        "status_label": "PASS (concordant junction- & patient-weighted)"
+      },
+      "G2B-P3": {
+        "contrast_key": "ecDNA_vs_Linear__deletion-like::MMBIR_like",
+        "n_pts_a": 177,
+        "n_pts_b": 206,
+        "cluster_diff": 0.0607,
+        "cluster_diff_ci95": [
+          0.0253,
+          0.0951
+        ],
+        "cluster_boot_p_two_sided": 0.001,
+        "patient_weighted_mean_diff": 0.0358,
+        "patient_weighted_mwu_p": 0.02382,
+        "patient_weighted_concordant": true,
+        "bh_q_m3": 0.0015,
+        "pass": true,
+        "status_label": "PASS (concordant junction- & patient-weighted)"
+      }
+    },
+    "n_primary_passed": 3,
+    "family_pass": true
+  }
+}

@@ -197,3 +197,208 @@
   - RNA file header (column IDs only).
   - No VAL_DEV or VAULT_FINAL rows. No pipeline code edited.
 - **Inference / recalled literature (not verified here):** Polθ templated-duplication products; BRCA1 promoter methylation in ovarian cancer; low-VAF caller artifacts; HMF IDs being patient-level pseudonyms.
+
+
+---
+
+## AUDIT 1 — Pass 2 — 2026-12-04
+
+- **Commit audited:** `21d8b70` (v0.4). HEAD is `d03e43b`; the only changes after `21d8b70` are `AUDIT_STATE.md` and `docs/audit/HANDOFF_AUDIT_1_PASS2.md`.
+- **Auditor:** Claude Fable, read-only. No helper agents this pass; every number marked ✔ below was recomputed by the auditor on DEV artifacts.
+
+### Verdict: AUDIT 1 NOT CLEARED. Do not unseal VAL_DEV.
+
+Most of Pass 1 is fixed:
+- **Fixed:** B3, B4, B6, B7, B8, and every wording steer except part of W13.
+- **Inference fixed, but the pre-registered endpoints built on it are not:** B2 and B5.
+- **B1:** the plan now exists but is not executable as written.
+
+The remaining problems are all in what `docs/PREREG_VAL_DEV.md` would test, and VAL_DEV can only be spent once:
+- **Steer 15:** the plan cannot be run as written.
+- **Steer 16:** G2A-P1 tests against burden only, not against ID6.
+- **Steer 17:** G2B-P1 (and partly P3) restates SV-type composition.
+
+All three can be fixed on DEV in documentation plus a small evaluator script. No model change or rerun on held-out data is needed. Pass 3 will be scoped to steers 15–20 only.
+
+### Verified at `21d8b70` (✔ = auditor-recomputed)
+- **Core model unchanged ✔:** `git diff 86f215c 21d8b70 -- src/juncmech/{mixture,gapped_mh,tins}.py` is 0 lines. The only `src/` or `splits/` change since `16e75f1` is the new `src/juncmech/stats.py`.
+- **Tests ✔:** 21/21 unit tests pass and the tree is clean.
+- **Seals ✔:**
+  - All 4 split TSV SHA256s match their ledgers.
+  - None of the 4,317 VAL_DEV or VAULT_FINAL sample, donor, aliquot or specimen IDs appears anywhere under `results/`. Token matches outside ID columns are only arm, project and class labels, which are shared by design (see B7).
+  - Guards come first in `gate1`, `gate2b` and the verifiers. The Gate 1 loop drops multi-sample rows only to build the guard key, which is harmless.
+  - In `gate2a`, RNA `usecols` is built from the guard's donors, so it follows whichever split is run.
+  - The diff since `16e75f1` contains no IPs, AWS keys or host names. "CRISPR" appears only as the svCapture KO-label metadata column.
+- **B8a ✔:** `verify_amplicon_coordinates.py` now covers all 4,725 interchromosomal junctions (23,329 in total).
+  - Blunt calls score `m_exact == 0` in 3,024/3,024 intra and 855/855 inter junctions (100% in all 8 strata). This check can genuinely fail: an off-by-one cut gives `m = 0` only about 56% of the time.
+  - Insertion length equals |hl| in 4,465/4,465.
+  - `+-`/`-+` strand is canonical in 1,324/1,339 intra `+-`, 370/372 intra `-+`, 111/112 inter `+-` and 113/114 inter `-+`, with 0 reverse-complement errors.
+  - `++`/`--` sit near 50/50, consistent with the documented 1-bit ambiguity.
+  - Inter `-+` MH ≥ hl after the shift is 676/746 = 90.6%, which only just clears the 0.90 assertion. It is worth watching, but there is no evidence of a bug.
+- **B8b ✔:**
+  - `pcawg_amplicon_provenance_dev.json`: 19,817/19,817 DEV rows are imprecise.
+  - `verify_rna_provenance.py` keeps only the header and the feature column, plus a SHA256. Python still reads the bytes of each line; that is acceptable and noted.
+  - 790 DEV columns and 698 donors.
+- **B6 ✔ (substance):**
+  - `mixture_chance_null.py` uses only `chr21`/`chr22` (`chr18`–`chr20` excluded), a fixed seed and no sample data.
+  - The component is renamed alt-EJ / MH-mediated (TMEJ-compatible), and the Gate 1 collapse is stated as failed. Correct.
+  - The chance-null value is misreported; see steer 18.
+- **B3 ✔:** the MAD2L2/SHLD1/REV7 claims are withdrawn. Histology-adjusted OLS with BH across 9 biomarkers is in the report, and the orthogonal POLQ criterion is stated as not met.
+- **B4 ✔:** Δ_TMEJ is out of the primary endpoints. The shrinkage cause and "positive Δ conservative" are removed, and the bias warning is kept.
+- **B7 ✔:**
+  - Gate 1 VAL_DEV is pre-registered as within-batch technical replication.
+  - LOPO macro AUROC (0.8519) and clone-deduplicated AUROC (0.9643) are reported. Not recomputed by the auditor.
+- **B2 ✔ (report honesty):** "outperforms ID6" is stated as NOT MET, with paired CIs and burden-matched baselines. Its pre-registered endpoint is a different matter; see steer 16.
+- **B5 ✔ (inference machinery):**
+  - `patient_clustered_pathway_contrast` resamples patients and uses fixed uniform-prior responsibilities, so there is no per-patient Dirichlet shrinkage.
+  - n-matched bands and paired Wilcoxon tests are reported, and pooled CIs are patient-clustered.
+  - The n-shrinkage confound from Pass 1 is gone.
+- **W9–W14 ✔:** reflected in the reports, the notebook and the pre-registration. Gate 0 now shows 56.0 (83% ≥ 15), and the `chr18`–`chr20` scope is documented in PREREG §3. The exception is the chance-null figure (steer 18).
+
+### Pass 2 Steers
+
+**15. [BLOCKING] The pre-registration cannot be run as written (residual of B1).**
+
+The frozen scripts do not compute what `docs/PREREG_VAL_DEV.md` specifies, and VAL_DEV must not be analysed by hand after unsealing.
+- **(a) Family 3 multiplicity:**
+  - The pre-registration says BH across m = 4 (P1–P4).
+  - `gate2b_ecdna_deconvolution.py:384-445` instead applies BH across all 16 class × pathway contrasts, including the exploratory FAN and Complex ones.
+  - G2B-P4 (`svtype_patient_clustered_tests`) is not in any BH set.
+- **(b) Family 2 "Holm across m = 3" is not what is executed:**
+  - P1 uses p < 0.0167, i.e. Bonferroni.
+  - P2 and P3 use unadjusted 95% CIs, which is one-sided α = 0.025 each.
+  - The family-wise error is therefore not controlled at 0.05 as claimed.
+  - Either specify Holm on bootstrap p-values (or (1 − α/3) CIs), or declare an explicit fixed-sequence gatekeeping order.
+  - Do the same explicitly for Family 1.
+- **(c) G1-P2 is not computed by any frozen script.**
+  - It specifies a one-sided MWU on `tins_ge15_frac` across all LOW_APH cell lines, plus the POLQ_KO median ≤ 0.01.
+  - `gate1_polq_benchmark.py:635` runs an MWU only on `pi_bio_TMEJ`, and only in HCT116.
+- **(d) No decision rule:**
+  - The plan does not say what counts as success for each family or for AUDIT 2 overall (all primaries? per family?).
+  - It does not say what is reported when the junction-weighted and patient-weighted lenses disagree (see steer 19).
+- **Fix:**
+  - Commit `scripts/evaluate_prereg_val_dev.py`. It should read only the summary/TSV outputs of a named split and emit pass/fail per endpoint using the exact multiplicity rule.
+  - Run it on the DEV outputs now and commit the DEV result.
+  - Amend the pre-registration with the decision rules.
+  - Model code stays frozen.
+
+**16. [BLOCKING] G2A-P1 tests against burden only, not the ID6 baseline; the "genuine burden-independent value" claim overstates what DEV shows (residual of B2).**
+
+Auditor recomputation on `results/gate2a/gate2a_per_tumor_dev.tsv` (DEV): 29 BRCA-biallelic vs 1,031 tumours without an HRR driver, unpenalised logistic LRT for `pi_bio_TMEJ`.
+
+| Base model | β (`pi_bio_TMEJ`) | χ² | p |
+|---|---:|---:|---:|
+| `log1p(n_jxn_all)` (replicates the builder) | +11.25 | 45.6 | 1.5e-11 |
+| + `log1p(id6_count)` | +7.89 | 5.81 | 0.016 |
+| + `id6_frac` | +7.07 | 3.93 | 0.047 |
+| Histology fixed effects (6 histologies with ≥ 1 case, n = 373), burden only | +8.71 | 9.95 | 1.6e-3 |
+| Histology fixed effects + `log1p(id6_count)` | +6.34 | 1.86 | 0.17 |
+
+What this shows:
+- `pi_bio_TMEJ` alone (AUROC 0.9906) is level with `id6_frac` (0.991).
+- G2A-P2 picks the weakest proportion baseline as its comparator: `exact_mh2_frac_all`, AUROC 0.926.
+- As pre-registered, P1 and P2 can both pass on VAL_DEV without showing any value beyond ID6, which is the blueprint's named baseline. That is the vs-background rescue the charter warns about.
+- The builder's LRT also uses an L2-penalised sklearn fit (`C=10`) on unstandardised covariates. The conclusion is unchanged, but an LRT should use unpenalised fits.
+
+**Fix:**
+- Re-specify G2A-P1 as the LRT over `log1p(n_jxn_all) + log1p(id6_count)` (unpenalised), stratified by histology among histologies with ≥ 1 case, or as a conditional logistic model.
+- Add `id6_frac` as the G2A-P2 comparator (non-inferiority or superiority, stated in advance), or relabel P2 as "vs exact-MH only".
+- Keep the burden-only LRT as secondary.
+- In the report and notebook, state that value beyond ID6 is not established on DEV.
+- If the honest DEV answer is "no value beyond ID6 within histology", record it as a pivot rather than carrying it into VAL_DEV as a model claim.
+
+**17. [BLOCKING] G2B-P1 (ecDNA vs BFB, alt-EJ/TMEJ) restates SV-type composition; G2B-P3 is partly compositional.**
+
+From `gate2b_summary.json` → `svtype_patient_clustered_tests`, ecDNA − BFB `altEJ_TMEJ` within each SV type (DEV):
+
+| SV type | Difference | p | MWU p (patient-weighted) |
+|---|---:|---:|---:|
+| Deletion-like | +0.014 | 0.58 | 0.89 |
+| Duplication-like | −0.043 | 0.21 | |
+| Foldback | −0.020 | 0.33 | |
+| Inversion | −0.003 | 0.90 | |
+
+All four are null, and they don't agree in direction.
+- The pooled −0.057 comes from BFB junctions being 63% foldback (1,200/1,906) against 15% for ecDNA (308/2,094).
+- AmpliconArchitect calls BFB from foldback architecture, so this endpoint is close to definitional (inference from tool design).
+- G2B-P3 (SSA, ecDNA vs Linear): Linear junctions are 47% deletion-like against 26% for ecDNA, and SSA is concentrated in deletion-like junctions.
+  - Rough direct standardisation from the pooled EM table roughly halves the pooled gap. This is auditor inference from §4 of the report, using EM π rather than the q-rate.
+  - Linear SSA is still higher within the deletion-like and duplication-like types.
+
+The MMBIR-like contrasts are the ones that hold up when SV type is controlled, and they should carry the mechanistic claim:
+- P4 deletion-like: +0.096, p = 5e-4, patient-weighted MWU p = 2.3e-4.
+- Inversion: +0.071, p = 0.003.
+- Duplication-like: +0.052, p = 0.045.
+
+**Fix:**
+- Re-specify G2B-P1 and P3 as SV-type-standardised, patient-clustered contrasts: stratify by `sv_type`, weight by ecDNA type composition, and bootstrap over patients. Alternatively, demote P1 to a descriptive or compositional endpoint explicitly labelled non-mechanistic.
+- Replace "robust surviving signal" in the report, notebook and handoff to match.
+
+**18. [WORDING] The mixture chance null is misreported.**
+- `results/mixture_chance_null_dev.json` gives π_TMEJ of 0.078–0.086 and π_cNHEJ of 0.91–0.92 in the strict regime, and 0.047–0.060 in the nuisance regime.
+- The notebook, Gate 1 and Gate 2B reports, handoff and pre-registration say "0.05–0.06" or "~0.06" and "cNHEJ 0.94".
+- Report it as "≈ 0.05–0.09 depending on regime". The conclusion against the 0.658 POLQ_KO floor is unchanged.
+
+**19. [WORDING] Name the Gate 2B estimand and drop "robust" for G2B-P2.**
+- `cluster_rate` is a junction-weighted mean of fixed uniform-prior (1/5) posterior responsibilities.
+  - It is not π_bio, and it is not prior-free; "zero-shrinkage" should read "fixed uniform prior, no per-patient shrinkage".
+  - Within strata it can disagree in sign with the EM π_bio tables. Deletion-like TMEJ: EM pooled BFB 0.520 > ecDNA 0.443, while the q-rate difference is +0.014.
+- G2B-P2 (ecDNA vs BFB, MMBIR-like, +0.036) holds only under junction weighting. Weighted per patient, the means are 0.232 vs 0.231 (MWU p = 0.37), the medians 0.202 vs 0.208, and the paired Wilcoxon p = 0.12.
+- Name the estimand in the pre-registration and reports. Pre-specify the patient-weighted lens as a mandatory sensitivity analysis, with a reporting rule for when it disagrees (see 15d).
+
+**20. [WORDING] Margin and power statements in the pre-registration.**
+- **G2A-P3 margin:**
+  - The 0.02 margin at a 0.99 ceiling allows a drop to about 0.97.
+  - That is wider than the whole gap between ID6 and raw `n_jxn_all` (0.0074).
+  - Justify it or tighten it (for example to 0.01).
+- **Gate 1 MDE:**
+  - The quoted MDE (~0.83) is for an MWU against 0.5. The auditor's binormal simulation at 18 vs 7 gives ≈ 0.80 at 80% power (one-sided α = 0.05) and ≈ 0.84 at α = 0.025.
+  - G1-P1's actual criterion is paired superiority over `baseline_exact_mh2_frac` plus a point AUROC ≥ 0.80, and its power is not stated.
+  - Say so.
+
+### What AUDIT 1 needs to clear (Pass 3, scoped to steers 15–20)
+- An amended `docs/PREREG_VAL_DEV.md` and a committed, DEV-tested `scripts/evaluate_prereg_val_dev.py` (steer 15).
+- Re-specified G2A-P1 and P2 (steer 16) and G2B-P1 and P3 (steer 17), with their DEV values reported.
+- Wording fixes for 18–20.
+- Core model files byte-identical; VAL_DEV and VAULT_FINAL untouched.
+- If 16 or 17 leave Gate 2A or 2B without a model-specific signal on DEV, record the pivot in `LAB_NOTEBOOK.md`. Narrowing the primaries to the surviving controlled contrasts (for example G2B-P4) is acceptable.
+
+### Pass 2 scope
+- **Read by auditor (full):**
+  - `CLAUDE.md`, `AUDIT_STATE.md`, `docs/PREREG_VAL_DEV.md`, `docs/audit/HANDOFF_AUDIT_1_PASS2.md`
+  - `LAB_NOTEBOOK.md` (Entry 004 only)
+  - `src/juncmech/stats.py`, `src/juncmech/coords.py`, `scripts/verify_amplicon_coordinates.py`
+  - `results/gate1/GATE1_REPORT.md`, `results/gate2a/GATE2A_REPORT.md`
+  - `results/coordinate_verification_amplicon_hmf.json`, `results/mixture_chance_null_dev.json`, `results/pcawg_amplicon_provenance_dev.json`, `results/pcawg_rna_provenance.json`
+- **Read by auditor (partial):**
+  - `scripts/gate2b_ecdna_deconvolution.py`: lines 30–190 and 290–550, plus grep.
+  - `scripts/gate2a_pcawg_deconvolution.py`: lines 555–634, plus grep for guard, usecols and LRT.
+  - `scripts/gate1_polq_benchmark.py`: lines 192–206, plus grep for endpoints and outputs.
+  - `scripts/verify_rna_provenance.py`: lines 25–66.
+  - `scripts/mixture_chance_null.py`: grep for chromosomes, seed and split.
+  - `src/juncmech/mixture.py`: `score_junction_posteriors_fixed_prior` only; the module is unchanged since `86f215c`.
+  - `results/gate2b/GATE2B_REPORT.md`: §1–4.
+  - `results/gate2b/gate2b_summary.json`: patient-clustered and SV-type blocks.
+  - `results/gate0/GATE0_REPORT.md`: grep.
+  - `splits/*.md`: ledger rows.
+  - Split TSVs: ID columns only, for the leak scan.
+  - `git diff 16e75f1..HEAD`: stat, plus a secrets grep.
+- **Analysed (DEV only):** `results/gate2a/gate2a_per_tumor_dev.tsv` (steer 16 LRTs).
+- **Not read:**
+  - `tests/test_core_invariants.py` (executed, 21/21 OK).
+  - `scripts/verify_pcawg_amplicon_imprecise.py` beyond its guard line.
+  - The `scripts/verify_svcapture_coordinates.py` diff.
+  - Gate 1 LOPO and clone-dedup code, and `results/gate1/{gate1_summary.json,gate1_per_sample_dev.tsv}`. B7's numbers were accepted as reported, not recomputed.
+  - `results/gate2a/gate2a_summary.json`, and the RNA OLS and Δ_TMEJ code in `gate2a`. B3 and B4 were checked against the report only.
+  - `results/gate2b/gate2b_hmf_per_sample_class_dev.tsv`.
+  - The `docs/DATA_INVENTORY.md` diff.
+  - Earlier `LAB_NOTEBOOK.md` entries.
+  - `AGENTS.md`, `docs/SCIENTIFIC_BLUEPRINT.md`, `docs/DEV_INSIGHTS.md` (not re-read; covered in Pass 1).
+- **Data touched:**
+  - DEV result files and JSON summaries.
+  - Split ledgers and ID columns, for hashing and the leak scan.
+  - No VAL_DEV or VAULT_FINAL rows. No pipeline code edited. No reruns of pipeline scripts.
+- **Inference (not verified here):**
+  - That AmpliconArchitect's BFB call is driven by foldback architecture (from tool design, recalled).
+  - The direct-standardisation estimate for SSA in steer 17 (from pooled EM tables, not the q-rate).
+  - The binormal assumption in the MDE simulation.
