@@ -221,3 +221,32 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Genomics raw data, large binary tracks, scratch, and SSH credentials
+data/
+scratch/
+*.fa
+*.fa.gz
+*.fasta
+*.fasta.gz
+*.fai
+*.gzi
+*.bw
+*.bigWig
+*.bam
+*.bai
+*.cram
+*.fastq
+*.fastq.gz
+*.vcf.gz
+*.vcf.gz.tbi
+*.bcf
+*.bed.gz
+*.bedpe.gz
+*.maf.gz
+*.tsv.gz
+*.tgz
+*.tar.gz
+*.part
+*.pem
+*.key
