@@ -41,6 +41,7 @@ from juncmech.stats import (
     wilson_ci,
 )
 from juncmech.tins import scan_breakend_tins, scan_exact_tins
+from juncmech.tins_1mm import scan_breakend_tins_1mm
 from juncmech.tracks import IntervalIndex, _merge_intervals, lookup_rmsk_families
 
 
@@ -622,6 +623,24 @@ class TestGate1AndMixture(unittest.TestCase):
         )
         self.assertAlmostEqual(ct["cluster_diff"], 0.6, places=4)
         self.assertLess(ct["cluster_boot_p"], 0.01)
+
+    def test_tins_1mm_rescue_and_tandem_guard(self) -> None:
+        # 12-bp insertion with 1 internal mismatch at pos 5 against snap-back template at +25 in del_L
+        rng = np.random.default_rng(314)
+        bases = np.array(list("ACGT"))
+        true_tpl = "GCTATCCGATGA"  # 12 bp
+        ins_1mm = "GCTATGCGATGA"  # 1 internal mismatch C->G at index 5
+        ret_L = "".join(rng.choice(bases, size=100))
+        del_L = "".join(rng.choice(bases, size=25)) + revcomp(true_tpl) + "".join(rng.choice(bases, size=63))
+        del_R = "".join(rng.choice(bases, size=100))
+        ret_R = "".join(rng.choice(bases, size=100))
+        brk = CanonicalBreakend(retained_L=ret_L, deleted_L=del_L, deleted_R=del_R, retained_R=ret_R, ins_seq=ins_1mm)
+        tf = scan_breakend_tins_1mm(brk, window=100, min_len_1mm=7)
+        self.assertFalse(tf.is_tandem_dup)
+        self.assertEqual(tf.best_1mm_mismatches, 1)
+        self.assertEqual(tf.best_1mm_strand, "snapback")
+        self.assertGreater(tf.score_1mm_dinuc, 1.5)
+        self.assertTrue(tf.rescued_by_1mm)
 
 
 if __name__ == "__main__":

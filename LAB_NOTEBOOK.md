@@ -146,6 +146,21 @@
 
 ---
 
+## Entry 009 — 2026-12-04 — v0.6-dev — Option B `SANDBOX` Discovery on `DEV`: Direct Intra-Amplicon Distant-Template `MMBIR` & 1-mm `TINS` (`HMF VAULT_FINAL` Sealed)
+- **Context:** Following `AUDIT 3` clearance & tag `v0.5.4` (`17265f5`, `docs/MODEL_CARD.md`), explored the two highest-upside untapped features strictly on **`DEV` ONLY** (keeping `src/juncmech/{mixture,gapped_mh,tins}.py` byte-identical to `86f215c` and **`HMF VAULT_FINAL` (`439` patients) physically sealed**).
+- **Experiment 1 — Direct Intra-Amplicon Distant-Template `MMBIR` (`scripts/optionb_amplicon_mmbir_dev.py`, `HMF DEV`):**
+  - **Method:** Searched `1,096` non-tandem, non-local (`tins_local < 1.5`) insertions `>= 12 bp` against each amplicon's own `*_graph.txt` genomic intervals (`dist > 100 bp` from both breakends, capped at `5 Mb`) vs. exact size-matched shifted-amplicon real-genome decoys (`±5–10 Mb` on same chromosomes), requiring `Umap M50==1.0` & non-RepeatMasker at the template hit locus.
+  - **Discovery & Oracle-Fail Proof (`results/optionb_mmbir/OPTIONB_MMBIR_REPORT_DEV.md`):**
+    - **`103` sequence-verified strict distant-template hits (`S_dinuc >= 2.0`, `dist > 100 bp`)**: **`9.40%` on own amplicon vs `1.92%` on size-matched decoy (`4.90×` enrichment)**; `ALL__strict_brk`: **`12.84%` vs `3.11%` (`4.12×`)**.
+    - **Oracle-fail proof:** Without `M50==1.0` & non-RepeatMasker masking at the hit locus, decoy false positives explode **`9.4×`** (`1.92% -> 18.07%`).
+    - **Distance & strand spectrum of the `103` strict hits:** `23` (`101 bp–1 kb`), `5` (`1–10 kb`), `12` (`10–100 kb`), **`47` (`> 100 kb` same chrom)**, and **`16` inter-chromosomal** (copied from a co-amplified segment on a different chromosome of the same amplicon); exact **50/50 strand balance (`52` direct / `51` inverted)** — hallmark of fork-stalling template switching (`MMBIR`/`FoSTeS`).
+    - **By amplicon class (Strict-Hit `>= 2.0` own vs decoy):** `BFB` **`21.74%` vs `2.17%` (`10.0×`)**, `ecDNA` **`12.82%` vs `3.85%` (`3.33×`)**, `Complex-non-cyclic` **`12.04%` vs `1.85%` (`6.50×`)**, `FAN` **`7.51%` vs `1.93%` (`3.89×`)**, `Linear` `7.69%` vs `3.85%` (`2.0×`).
+- **Experiment 2 — 1-bp-Mismatch-Tolerant Local `TINS` (`src/juncmech/tins_1mm.py`, `scripts/optionb_1mm_tins_dev.py`, `Gate 1 DEV`):**
+  - **Result (`results/optionb_1mm_tins/OPTIONB_1MM_TINS_REPORT_DEV.md`, `INS >= 7 bp`, `N = 682` strict):** Exact `TINS >= 1.5` = `43.26%` (null `1.47%`) -> Combined (Exact + 1mm) = **`45.75%`** (null `2.45%`), rescuing `+17` insertions (`+2.49%` obs vs `+0.98%` null = `+1.51%` net lift; `POLQ_active` `+13` / `+2.33%` vs `+1.18%` null; `POLQ_KO` `0/1`).
+  - **Takeaway:** Confirms frozen `tins.py` already captures ~95% of local `±100 bp` Polθ `TINS` signal (diminishing returns on 1-mm local `TINS`), whereas **intra-amplicon distant-template `MMBIR` (`4.90×` own vs decoy, `103` strict hits)** is a strong, novel, cleanly pre-registerable hypothesis for the still-sealed **`HMF VAULT_FINAL`** (`439` patients)!
+
+---
+
 *(Template for future entries)*
 ```markdown
 ## Entry NNN — YYYY-MM-DD — v0.X — Short Descriptive Title
